@@ -1,0 +1,5 @@
+{
+    "sqlagent_open_ai_model": "sqlagent_open_ai_model",
+    "default_openai_model": "sqlagent_open_ai_model",
+    "default_mistral_model": "sqlagent_open_ai_model"
+}

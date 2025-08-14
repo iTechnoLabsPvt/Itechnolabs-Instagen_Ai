@@ -1,0 +1,281 @@
+{% extends "components/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<section class="banner-sec">
+    <div class="container">
+        <div class="banner-shade"></div>
+        <div class="row">
+            <div class="col">
+                <div class="banner-text text-light text-center">
+                    <h2 class="banner-heading cmn-font">Learn</h2>
+                    <p class="banner-description">We prioritize security and privacy for your company. Ensure safe
+                        connectivity with your databases and<br />
+                        have privacy controls over data.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="quickstart-sec">
+    <div class="container">
+        <!-- <div class="view-btn">
+            <a href="www.youtube.com" target="_blank" class="view-all-btn">View All Videos <img
+                    src="{% static 'instagen/assets/images/right-color-arrow.png' %}" class="bounce ms-2" alt="img">
+            </a>
+        </div> -->
+        <div class="row">
+            <div class="col-lg-6 col-md-6 col-sm-12">
+                <div>
+                    <h4 class="quickstart-heading">Quickstart Guide</h4>
+                    <img src="{% static 'instagen/assets/images/quickstart-img1.png' %}" class="img-fluid">
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-6 col-sm-12">
+                <div class="intro-cls">
+                    <div class="row">
+                        <div class="col-8">
+                            <h4 class="quickstart-heading">2-hours Intro Course</h4>
+                        </div>
+                        <div class="col-4">
+                            <a href="https://www.youtube.com" target="_blank" class="view-all-btn float-right mt-2">View All Videos <img
+                                src="{% static 'instagen/assets/images/right-color-arrow.png' %}" class="bounce ms-2" alt="img">
+                        </a>
+                        </div>
+                    </div>
+
+                    <img src="{% static 'instagen/assets/images/quickstart-img2.png' %}" class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- quickstart-sec-end -->
+<!-- register-running-sec-start -->
+<a class="document-sec" href="{% url 'documentation:docs' %}">
+    <div class="container">
+        <div class="document-content">
+            <img src="{% static 'instagen/assets/images/document-front.png' %}" class="img-fluid">
+            <div class="document-detail">
+                <h4>Documentation</h4>
+                <p>Access guides, tutorials, and reference materials that can help you build powerful AI applications.
+                </p>
+            </div>
+        </div>
+    </div>
+</a>
+<!-- register-running-sec-end -->
+<!-- co-pilot-sec-start -->
+<section class="co-pilot-sec learn-crousel">
+    <div class="container">
+        <div class="section-heading text-center customer-says">
+            <h4 class="cmn-font">Connect Your AI with Popular Services</h4>
+            <p>We prioritize security and privacy for your company. Ensure safe connectivity with your
+                databases<br /> and
+                have privacy controls over data.</p>
+        </div>
+        <!-- <div class="row"> -->
+        <!-- <div class="col-lg-4 col-md-4 col-sm-12">
+                    <div class="section-heading text-start">
+                        <h4 class="cmn-font">Build your AI co-pilot with Instagen</h4>
+                    </div>
+                </div> -->
+        <!-- <div class="col-lg-8 col-md-8 col-sm-12"> -->
+        <div class="swiper mySwiper customer-spacing">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                    <div class="row">
+                        <div class="col-3">
+                            <div class="crousel-cards-img">
+                                <img src="{% static 'instagen/assets/images/popular-img1.png' %}" class="img-fluid">
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="crousel-cards-img">
+                                <img src="{% static 'instagen/assets/images/popular-img2.png' %}" class="img-fluid">
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="crousel-cards-img">
+                                <img src="{% static 'instagen/assets/images/popular-img3.png' %}" class="img-fluid">
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="crousel-cards-img">
+                                <img src="{% static 'instagen/assets/images/popular-img4.png' %}" class="img-fluid">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="row">
+                        <div class="col-3">
+                            <div class="crousel-cards-img">
+                                <img src="{% static 'instagen/assets/images/popular-img1.png' %}" class="img-fluid">
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="crousel-cards-img">
+                                <img src="{% static 'instagen/assets/images/popular-img2.png' %}" class="img-fluid">
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="crousel-cards-img">
+                                <img src="{% static 'instagen/assets/images/popular-img3.png' %}" class="img-fluid">
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="crousel-cards-img">
+                                <img src="{% static 'instagen/assets/images/popular-img4.png' %}" class="img-fluid">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="row">
+                        <div class="col-3">
+                            <div class="crousel-cards-img">
+                                <img src="{% static 'instagen/assets/images/popular-img1.png' %}" class="img-fluid">
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="crousel-cards-img">
+                                <img src="{% static 'instagen/assets/images/popular-img2.png' %}" class="img-fluid">
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="crousel-cards-img">
+                                <img src="{% static 'instagen/assets/images/popular-img3.png' %}" class="img-fluid">
+                            </div>
+                        </div>
+                        <div class="col-3">
+                            <div class="crousel-cards-img">
+                                <img src="{% static 'instagen/assets/images/popular-img4.png' %}" class="img-fluid">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="swiper-pagination"></div>
+        </div>
+        <!-- </div> -->
+        <!-- </div> -->
+    </div>
+</section>
+<!-- co-pilot-sec-end -->
+<!-- modal-support-sec-start -->
+<section class="modal-support-sec">
+    <div class="container">
+        <div class="section-heading text-center customer-says">
+            <h4 class="cmn-font">Models Supported</h4>
+            <p>We prioritize security and privacy for your company. Ensure safe connectivity with your
+                databases<br /> and
+                have privacy controls over data.</p>
+        </div>
+        <div class="row">
+            <div class="col-lg-6 col-md-12 col-sm-12">
+                <div class="modal-support-cards">
+                    <div class="modalAI-detail">
+                        <img src="{% static 'instagen/assets/images/openai-1.png' %}">
+                        <h4>Open AI</h4>
+                    </div>
+                    <div class="modalAI-content">
+                        <ul>
+                            <li>GPT-3.5</li>
+                            <li>GPT-3.5 Instruct</li>
+                        </ul>
+                        <ul>
+                            <li>GPT-3.5</li>
+                            <li>GPT-3.5 Instruct</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-12 col-sm-12">
+                <div class="modal-support-cards">
+                    <div class="modalAI-detail">
+                        <img src="{% static 'instagen/assets/images/openai-2.png' %}">
+                        <h4>Mistral AI</h4>
+                    </div>
+                    <div class="modalAI-content">
+                        <ul>
+                            <li>7B Instruct</li>
+                            <li></li>
+                        </ul>
+                        <ul>
+                            <li></li>
+                            <li></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- modal-support-sec-end -->
+<!-- faq-section-start -->
+<!-- <section class="faq-section">
+    <div class="container">
+        <div class="section-heading customer-says text-center">
+            <h4 class="cmn-font">FAQs</h4>
+            <p>Generative AI denotes a form of artificial intelligence with the ability to generate content.
+                This process<br /> utilizes trained models to produce fresh data mirroring the distribution.</p>
+        </div>
+        <div class="generation-accordion">
+            <div class="accordion accordion-flush" id="accordionFlushExample">
+                {% for item in faq_items %}
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="flush-heading{{ forloop.counter }}">
+                        <button class="accordion-button collapsed cmn-font" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#flush-collapse{{ forloop.counter }}" aria-expanded="false"
+                            aria-controls="flush-collapse{{ forloop.counter }}">
+                            {{ item.question }}
+                        </button>
+                    </h2>
+                    <div id="flush-collapse{{ forloop.counter }}" class="accordion-collapse collapse"
+                        aria-labelledby="flush-heading{{ forloop.counter }}" data-bs-parent="#accordionFlushExample">
+                        <div class="accordion-body cmn-font mb-3" style="font-size: 18px;">
+                            {{ item.answer }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+    </div>
+</section>
+ -->
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+    var swiper = new Swiper(".mySwiper", {
+        pagination: {
+            el: ".swiper-pagination",
+            clickable: true,
+        },
+    });
+</script>
+<script>
+
+    function goToNextPage() {
+        window.location.href = "index.html";
+    }
+    document.getElementById("nextPageBtn").addEventListener("click", goToNextPage);
+</script>
+<script>
+
+    function goToNextPage() {
+        window.location.href = "index.html";
+    }
+    document.getElementById("homePageBtn").addEventListener("click", goToNextPage);
+</script>
+
+{% endblock %}

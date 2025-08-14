@@ -1,0 +1,295 @@
+{% extends 'components/layouts/chatbot.html' %}
+{% load static %}
+
+{% block content %}
+
+<div x-data="chat" class="p-2 mt-4 h-full h-max" style="height: 100% !important;max-height: fit-content;" id="test">
+    <div class="relative mb-12" style="min-height: calc(100vh - 100px);" id="test1">
+        <div class="perfect-scrollbar relative overflow-auto" id="test2">
+            <div class="chat-conversation-box sm:pb-0 pb-[68px] sm:min-h-[300px] min-h-[400px]" id="test3">
+
+                <!-- basic -->
+                <template x-if="!messages.length">
+                    <div class="prose bg-[#f1f2f3] px-4 py-6 sm:px-8 sm:py-16 rounded max-w-full dark:bg-[#1b2e4b] dark:text-white-light" style="border-radius: 20px;margin-top: 15%;">
+                        <div class="text-dark mb-5 font-bold mt-4 text-center text-3xl dark:text-white-light">{{chatbot_info.interface_name}}</div>
+                        <hr class="my-4 dark:border-[#191e3a]">
+                        <p class="mb-5 text-center">{{chatbot_info.description}}</p>
+                    </div>
+                </template>
+
+                <template x-for="(message, index) in messages" >
+                    <div class="flex items-start gap-3 mt-2" :class="{'justify-end' : message.fromUser}">
+
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-3 order-2">
+                                <div x-show="message.text" class="add-text-primary dark:text-[#d0d2d6] dark:bg-gray-800 p-4 py-2 rounded-md bg-black/10 max-w-3xl mx-auto"
+                                :class="message.fromUser ? 'ltr:rounded-br-none rtl:rounded-bl-none !bg-primary text-white' : 'ltr:rounded-bl-none rtl:rounded-br-none'"
+                                x-html="message.text"></div>
+                                
+                                <div x-show="message.image" class="image" x-html="message.image"></div>
+                            </div>
+
+                            {% comment %}
+                            <div x-show="!message.fromUser && index !== 0" class="flex justify-end gap-4 mt-2">
+                                <button @click="sendFeedback(index, true)" bind:disabled="message.positiveFeedbackGiven">
+                                    <!-- Thumbs up icon -->
+                                    <svg :class="{'fill-primary': message.positiveFeedbackGiven}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="18" height="18" style="">
+                                        <path d="M323.8 34.8c-38.2-10.9-78.1 11.2-89 49.4l-5.7 20c-3.7 13-10.4 25-19.5 35l-51.3 56.4c-8.9 9.8-8.2 25 1.6 33.9s25 8.2 33.9-1.6l51.3-56.4c14.1-15.5 24.4-34 30.1-54.1l5.7-20c3.6-12.7 16.9-20.1 29.7-16.5s20.1 16.9 16.5 29.7l-5.7 20c-5.7 19.9-14.7 38.7-26.6 55.5c-5.2 7.3-5.8 16.9-1.7 24.9s12.3 13 21.3 13L448 224c8.8 0 16 7.2 16 16c0 6.8-4.3 12.7-10.4 15c-7.4 2.8-13 9-14.9 16.7s.1 15.8 5.3 21.7c2.5 2.8 4 6.5 4 10.6c0 7.8-5.6 14.3-13 15.7c-8.2 1.6-15.1 7.3-18 15.2s-1.6 16.7 3.6 23.3c2.1 2.7 3.4 6.1 3.4 9.9c0 6.7-4.2 12.6-10.2 14.9c-11.5 4.5-17.7 16.9-14.4 28.8c.4 1.3 .6 2.8 .6 4.3c0 8.8-7.2 16-16 16H286.5c-12.6 0-25-3.7-35.5-10.7l-61.7-41.1c-11-7.4-25.9-4.4-33.3 6.7s-4.4 25.9 6.7 33.3l61.7 41.1c18.4 12.3 40 18.8 62.1 18.8H384c34.7 0 62.9-27.6 64-62c14.6-11.7 24-29.7 24-50c0-4.5-.5-8.8-1.3-13c15.4-11.7 25.3-30.2 25.3-51c0-6.5-1-12.8-2.8-18.7C504.8 273.7 512 257.7 512 240c0-35.3-28.6-64-64-64l-92.3 0c4.7-10.4 8.7-21.2 11.8-32.2l5.7-20c10.9-38.2-11.2-78.1-49.4-89zM32 192c-17.7 0-32 14.3-32 32V448c0 17.7 14.3 32 32 32H96c17.7 0 32-14.3 32-32V224c0-17.7-14.3-32-32-32H32z"/>
+                                    </svg>
+                                </button>
+                                <button @click="sendFeedback(index, false)" bind:disabled="message.negativeFeedbackGiven">
+                                    <!-- Thumbs down icon -->
+                                    <svg :class="{'fill-primary': message.negativeFeedbackGiven}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="18" height="18">
+                                        <path d="M323.8 477.2c-38.2 10.9-78.1-11.2-89-49.4l-5.7-20c-3.7-13-10.4-25-19.5-35l-51.3-56.4c-8.9-9.8-8.2-25 1.6-33.9s25-8.2 33.9 1.6l51.3 56.4c14.1 15.5 24.4 34 30.1 54.1l5.7 20c3.6 12.7 16.9 20.1 29.7 16.5s20.1-16.9 16.5-29.7l-5.7-20c-5.7-19.9-14.7-38.7-26.6-55.5c-5.2-7.3-5.8-16.9-1.7-24.9s12.3-13 21.3-13L448 288c8.8 0 16-7.2 16-16c0-6.8-4.3-12.7-10.4-15c-7.4-2.8-13-9-14.9-16.7s.1-15.8 5.3-21.7c2.5-2.8 4-6.5 4-10.6c0-7.8-5.6-14.3-13-15.7c-8.2-1.6-15.1-7.3-18-15.2s-1.6-16.7 3.6-23.3c2.1-2.7 3.4-6.1 3.4-9.9c0-6.7-4.2-12.6-10.2-14.9c-11.5-4.5-17.7-16.9-14.4-28.8c.4-1.3 .6-2.8 .6-4.3c0-8.8-7.2-16-16-16H286.5c-12.6 0-25 3.7-35.5 10.7l-61.7 41.1c-11 7.4-25.9 4.4-33.3-6.7s-4.4-25.9 6.7-33.3l61.7-41.1c18.4-12.3 40-18.8 62.1-18.8H384c34.7 0 62.9 27.6 64 62c14.6 11.7 24 29.7 24 50c0 4.5-.5 8.8-1.3 13c15.4 11.7 25.3 30.2 25.3 51c0 6.5-1 12.8-2.8 18.7C504.8 238.3 512 254.3 512 272c0 35.3-28.6 64-64 64l-92.3 0c4.7 10.4 8.7 21.2 11.8 32.2l5.7 20c10.9 38.2-11.2 78.1-49.4 89zM32 384c-17.7 0-32-14.3-32-32V128c0-17.7 14.3-32 32-32H96c17.7 0 32 14.3 32 32V352c0 17.7-14.3 32-32 32H32z"/>
+                                    </svg>
+                                </button>
+                                <button @click="reportMessage(index)" title="Report this message" bind:disabled="message.reportSubmitted">
+                                    <!-- Report icon -->
+                                    <svg :class="{'fill-danger': message.reportSubmitted}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="18" height="18">
+                                        <path d="M48 24C48 10.7 37.3 0 24 0S0 10.7 0 24V64 350.5 400v88c0 13.3 10.7 24 24 24s24-10.7 24-24V388l80.3-20.1c41.1-10.3 84.6-5.5 122.5 13.4c44.2 22.1 95.5 24.8 141.7 7.4l34.7-13c12.5-4.7 20.8-16.6 20.8-30V66.1c0-23-24.2-38-44.8-27.7l-9.6 4.8c-46.3 23.2-100.8 23.2-147.1 0c-35.1-17.6-75.4-22-113.5-12.5L48 52V24zm0 77.5l96.6-24.2c27-6.7 55.5-3.6 80.4 8.8c54.9 27.4 118.7 29.7 175 6.8V334.7l-24.4 9.1c-33.7 12.6-71.2 10.7-103.4-5.4c-48.2-24.1-103.3-30.1-155.6-17.1L48 338.5v-237z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            {% endcomment %}
+                        </div>
+                    </div>
+                </template>
+               
+                <div id="chatbot_bottom"></div>
+            </div>
+        </div>
+        <!-- <br><br><br> -->
+        <div class="fixed bottom-0 left-0 w-full p-0 px-1">
+            <div class="sm:flex w-full rtl:space-x-reverse items-center">
+                <div class="relative flex-1">
+                    <input id="" class="form-input rounded-full border-0 bg-[#f4f4f4] p-12 focus:outline-none py-2"
+                        placeholder="Type a message" x-model="textMessage" @keyup.enter="sendMessage()" x-bind:readonly="loader">
+                    <button type="button"
+                        class="absolute ltr:left-4 rtl:right-4 top-1/2 -translate-y-1/2 hover:text-primary">
+                    </button>
+                    <button type="button"
+                        class="absolute ltr:right-4 rtl:left-4 top-1/2 -translate-y-1/2 hover:text-primary"
+                        @click="sendMessage()">
+
+                        <template x-if="!loader">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
+                                <path
+                                    d="M17.4975 18.4851L20.6281 9.09373C21.8764 5.34874 22.5006 3.47624 21.5122 2.48782C20.5237 1.49939 18.6511 2.12356 14.906 3.37189L5.57477 6.48218C3.49295 7.1761 2.45203 7.52305 2.13608 8.28637C2.06182 8.46577 2.01692 8.65596 2.00311 8.84963C1.94433 9.67365 2.72018 10.4495 4.27188 12.0011L4.55451 12.2837C4.80921 12.5384 4.93655 12.6658 5.03282 12.8075C5.22269 13.0871 5.33046 13.4143 5.34393 13.7519C5.35076 13.9232 5.32403 14.1013 5.27057 14.4574C5.07488 15.7612 4.97703 16.4131 5.0923 16.9147C5.32205 17.9146 6.09599 18.6995 7.09257 18.9433C7.59255 19.0656 8.24576 18.977 9.5522 18.7997L9.62363 18.79C9.99191 18.74 10.1761 18.715 10.3529 18.7257C10.6738 18.745 10.9838 18.8496 11.251 19.0285C11.3981 19.1271 11.5295 19.2585 11.7923 19.5213L12.0436 19.7725C13.5539 21.2828 14.309 22.0379 15.1101 21.9985C15.3309 21.9877 15.5479 21.9365 15.7503 21.8474C16.4844 21.5244 16.8221 20.5113 17.4975 18.4851Z"
+                                    stroke="currentColor" stroke-width="1.5"></path>
+                                <path opacity="0.5" d="M6 18L21 3" stroke="currentColor" stroke-width="1.5"
+                                    stroke-linecap="round"></path>
+                            </svg>
+                        </template>
+
+                        <template x-if="loader">
+                            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5"
+                                fill="none" stroke-linecap="round" stroke-linejoin="round"
+                                class="w-5 h-5 animate-[spin_2s_linear_infinite] inline-block align-middle ltr:mr-2 rtl:ml-2 shrink-0">
+                                <line x1="12" y1="2" x2="12" y2="6"></line>
+                                <line x1="12" y1="18" x2="12" y2="22"></line>
+                                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                                <line x1="2" y1="12" x2="6" y2="12"></line>
+                                <line x1="18" y1="12" x2="22" y2="12"></line>
+                                <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                                <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                            </svg>
+                        </template>
+                    </button>
+                </div>
+
+            </div>
+            {% if chatbot_info.disclaimer %}
+            <p class="text-center text-gray-700">{{chatbot_info.disclaimer}}</p>
+            {% else %}
+            <div class="mt-1"></div>
+            {% endif %}
+
+
+        </div>
+    </div>
+</div>
+
+
+<div id="reportModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Report Message</h2>
+        <span class="close">&times;</span>
+      </div>
+      <div class="modal-body">
+        <p>Please provide a reason for reporting this message:</p>
+        <textarea id="reportReason" class="modal-input" placeholder="Enter reason..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button id="submitReport" class="modal-button">Submit</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+    document.addEventListener("alpine:init", () => {
+        Alpine.data("chat", () => ({
+            loader: false,
+            socket: null,
+            chatbotUuid: '{{chatbot_uuid}}',
+            messages: [],
+            textMessage: '',
+            chatbot_div : document.getElementById("chatbot_box"),
+
+            init() {
+                this.socket = new WebSocket(`{{websocket_protocol}}://{{websocket_url}}/ws/chatbot/?uuid=${this.chatbotUuid}`);
+                this.socket.onopen = () => console.log('WebSocket connection opened.');
+                this.socket.onmessage = event => {
+
+                    image_data = null;
+                    text_data = null;
+
+                    response_data = JSON.parse(event.data).message ? JSON.parse(event.data).message : null;
+                    if(response_data){
+                        if(response_data.startsWith('<img src="data:image')){
+                            image_data = response_data;
+                        }
+                        else{
+                            text_data = response_data;
+                        }
+                        this.scrollToBottom;
+                    }
+
+                    this.messages.push({
+                        fromUser: false,
+                        text: text_data,
+                        image : image_data,
+                    });
+
+                    this.loader = false;
+                }
+            },
+
+            sendMessage() {
+
+                if (this.textMessage.trim() && this.textMessage.length > 5) {
+                    this.loader=true;
+                    this.socket.send(JSON.stringify({ message: this.textMessage }));
+                    this.messages.push({
+                        fromUser: true,
+                        text: this.textMessage,
+                    });
+                    this.textMessage = '';
+                    this.scrollToBottom;
+                }
+            },
+
+            sendFeedback(index, isPositive) {
+            const message = this.messages[index];
+            const prev_message = this.messages[index-1];
+            
+            fetch('{% url "chatbot:submit_feedback" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}',
+                },
+                body: JSON.stringify({
+                    chatbot_id: this.chatbotUuid,
+                    input_question: prev_message.text,
+                    output_response: message.text,
+                    is_positive_feedback: isPositive,
+                }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Set feedback given for the corresponding message
+                if (isPositive) {
+                    this.messages[index].positiveFeedbackGiven = true;
+                    this.messages[index].negativeFeedbackGiven = false;
+                } else {
+                    this.messages[index].positiveFeedbackGiven = false;
+                    this.messages[index].negativeFeedbackGiven = true;
+                }
+                
+            })
+            .catch(error => {
+                console.error('Error submitting feedback:', error);
+            });
+        },
+
+            reportMessage(index) {
+                
+                const message = this.messages[index];
+                const prev_message = this.messages[index-1];
+                if (message.reportSubmitted) {
+                return;
+                }
+                const modal = document.getElementById("reportModal");
+                const span = document.getElementsByClassName("close")[0];
+                const submitBtn = document.getElementById("submitReport");
+                const reportReasonInput = document.getElementById("reportReason");
+                var chatbotUuid= '{{chatbot_uuid}}';
+
+                // Open the modal
+                modal.style.display = "block";
+
+                // Close the modal when the user clicks on the close button
+                span.onclick = function() {
+                    modal.style.display = "none";
+                }
+
+                // Close the modal when the user clicks outside of it
+                window.onclick = function(event) {
+                    if (event.target == modal) {
+                        modal.style.display = "none";
+                    }
+                }
+
+                // Submit report when the user clicks on the submit button
+                submitBtn.onclick = () => { // Changed to arrow function
+                    const reportReason = reportReasonInput.value;
+                    if (reportReason) {
+                        fetch('{% url "chatbot:report_message" %}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': '{{ csrf_token }}',
+                            },
+                            body: JSON.stringify({
+                                chatbot_id: chatbotUuid,
+                                input_question: prev_message.text,
+                                output_response: message.text,
+                                report_reason: reportReason,
+                            }),
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            modal.style.display = "none";
+                            // Disable report button after submission
+                            this.messages[index].reportSubmitted = true;
+                            reportReasonInput.value = '';
+                        })
+                        .catch(error => {
+                            console.error('Error reporting message:', error);
+                        });
+                    }
+                }
+            },
+
+
+
+
+
+
+            get scrollToBottom() {
+                setTimeout(() => {
+                    const element = document.querySelector('#chatbot_bottom');
+                    element.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start",
+                    });
+                });
+            },
+        }));
+    });
+</script>
+
+{% endblock %}

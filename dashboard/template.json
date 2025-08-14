@@ -1,0 +1,4 @@
+{
+  "prompt": "question: {question} context: {context}",
+  "completion": "{answer}"
+}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}LLM Models List{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+{% endblock %}
+{% block style1 %}
+
+{% endblock %}
+{% block main %}
+
+<div class="container w-90 card shadow-sm">
+    <div class="messages">
+        {% for message in messages %}
+        <div id="alert-message" class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    <div class="d-flex justify-content-between align-items-center">
+        <h4 class="card-title mt-3 mb-2">LLM Models List</h4>
+        <form method="GET" class="form-inline">
+            <input type="text" name="q" class="form-control mr-2" placeholder="Search LLM models" value="{{ request.GET.q }}">
+            <button type="submit" class="btn btn-outline-success">Search</button>
+        </form>
+        <a href="/admin/llm_models/add/" class="btn btn-primary mt-3 mb-2">Add New LLM Model</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>API Name</th>
+                    <th>Provider</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if llm_models %}
+                {% for llm_model in llm_models %}
+                <tr>
+                    <td>{{ llm_model.name }}</td>
+                    <td>{{ llm_model.api_name }}</td>
+                    <td>{{ llm_model.provider }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'stealthadmin:update_llm_model' llm_model.id %}"
+                                class="btn btn-warning btn-sm">Edit</a>
+                            <form method="POST" action="{% url 'stealthadmin:delete_llm_model' llm_model.id %}"
+                                style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm"
+                                    onclick="return confirm('Are you sure you want to delete this LLM model?');">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center">No Results Found</td>
+                </tr>
+            {% endif %}
+            </tbody>
+        </table>
+        <div class="row mt-3 mb-3">
+            <div class="col">
+                {% if llm_models.has_previous %}
+                <a class="btn btn-info btn-sm float-start mx-2" href="?page={{ llm_models.previous_page_number }}&q={{ request.GET.q }}">
+                    <i class="fa-solid fa-chevron-left"></i> Previous
+                </a>
+                {% endif %}
+            </div>
+            <div class="col">
+                {% if llm_models.has_next %}
+                <a class="btn btn-info btn-sm float-end mx-2" href="?page={{ llm_models.next_page_number }}&q={{ request.GET.q }}">
+                    Next <i class="fa-solid fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    const displayDuration =3; // seconds
+
+function hideMessage() {
+    const messageElement = document.getElementById('alert-message');
+    if (messageElement) {
+        messageElement.style.display = 'none';
+    }
+}
+
+setTimeout(hideMessage, displayDuration * 1000);
+</script>
+{% endblock %}

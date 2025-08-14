@@ -1,0 +1,128 @@
+{% extends 'components/layouts/default.html' %}
+{% load static %}
+
+{% block content %}
+
+<script defer src="{% static 'assets/js/apexcharts.js' %}"></script>
+<div x-data="sales">
+    <ul class="flex space-x-2 rtl:space-x-reverse" style="display: flex;">
+        <li>
+            <a href="/dashboard/" class="text-2xl text-primary hover:underline">Home</a>
+        </li>
+
+        <li class="text-2xl before:content-['/'] ltr:before:mr-1 rtl:before:ml-1">
+            <span>Whatsapp</span>
+        </li>
+
+        <li class="text-2xl before:content-['/'] ltr:before:mr-1 rtl:before:ml-1">
+            <span>General</span>
+        </li>
+    </ul>
+
+    <div class="pt-5">
+
+        <form class="border border-[#ebedf2] dark:border-[#191e3a] rounded-md p-5 mb-5 bg-white dark:bg-[#0e1726]"
+            x-data="{ 'profileEdit' : false }">
+
+            <div class="pb-4 mb-4 border-b border-white-light dark:border-[#191e3a]">
+                <ul class="flex space-x-2 rtl:space-x-reverse" style="display: flex;">
+
+                    <li class="text-2xl font-semibold ltr:before:mr-1 rtl:before:ml-1">
+                        <span class>Description</span><br>
+                    </li>
+                </ul>
+
+                <ul class="flex space-x-2 rtl:space-x-reverse" style="display: flex;">
+
+                    <li class="text-2xl font-semibold ltr:before:mr-1 rtl:before:ml-1">
+                        <span class="text-sm ml-1">Basic information of your application</span>
+                    </li>
+
+                </ul>
+            </div>
+
+            <div class="flex flex-col sm:flex-row">
+                <div class="flex-1 gap-5">
+                    <div>
+                        <label for="interface_name" class="ml-2">Interface Name</label>
+                        <input id="interface_name" type="text" placeholder="Give a name to your interface"
+                            class="form-input w-full">
+                    </div>
+                    <br>
+
+                    <div>
+                        <label for="description" class="ml-2">Description</label>
+                        <textarea id="description" placeholder="Describe briefly your Ai application."
+                            class="form-input w-full" cols="3"></textarea>
+                    </div>
+                    <br>
+
+                    <div>
+                        <label for="disclaimer_message" class="ml-2">Disclaimer Message</label>
+                        <input id="disclaimer_message" type="text"
+                            placeholder="This message will be displayed below the input field"
+                            class="form-input w-full">
+                    </div>
+                    <br>
+
+                    <button type="button" @click="showMessage('Changes svaed successfully')"
+                        class="btn btn-primary">Save Changes</button>
+
+                </div>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+</div>
+<script>
+    document.addEventListener("alpine:init", () => {
+        Alpine.data("sales", () => ({
+            init() {
+                isDark = this.$store.app.theme === "dark" || this.$store.app.isDarkMode ? true : false;
+                isRtl = this.$store.app.rtlClass === "rtl" ? true : false;
+
+                this.$watch('$store.app.theme', () => {
+                    isDark = this.$store.app.theme === "dark" || this.$store.app.isDarkMode ? true : false;
+
+                    this.revenueChart.updateOptions(this.revenueChartOptions);
+                    this.salesByCategory.updateOptions(this.salesByCategoryOptions);
+                    this.dailySales.updateOptions(this.dailySalesOptions);
+                    this.totalOrders.updateOptions(this.totalOrdersOptions);
+                });
+
+                this.$watch('$store.app.rtlClass', () => {
+                    isRtl = this.$store.app.rtlClass === "rtl" ? true : false;
+                    this.revenueChart.updateOptions(this.revenueChartOptions);
+                });
+
+            },
+
+            copyText() {
+                let copyLink = "http://localhost:8000/chatbot/chat/551ad8b1-358e-4c2e-bdee-b8816910b00a/";
+                navigator.clipboard.writeText(copyLink);
+                this.showMessage('Link successfully coppied.');
+                // alert("Copied the text: " + copyLink);
+            },
+
+            showMessage(msg = '', type = 'success') {
+                const toast = window.Swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 3000,
+                });
+                toast.fire({
+                    icon: type,
+                    title: msg,
+                    padding: '10px 20px',
+                });
+            }
+
+        }));
+    });
+</script>
+
+{% endblock %}

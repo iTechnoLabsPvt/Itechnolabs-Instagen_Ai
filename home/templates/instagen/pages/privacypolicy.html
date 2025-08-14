@@ -1,0 +1,535 @@
+{% extends "components/base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="banner-sec">
+    <div class="container">
+        <div class="banner-shade"></div>
+        <div class="row">
+            <div class="col">
+                <div class="banner-text text-light text-center">
+                    <h2 class="banner-heading cmn-font">Privacy Policy</h2>
+                    <p class="banner-description">
+                        We value your privacy. This Privacy Policy outlines how we handle the information we collect,
+                        use, and share through our Services. Please note that this policy excludes any third-party
+                        websites, services, or applications, even if they are linked through our Services.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Banner-sec-end -->
+<!-- terms-content-sec-start -->
+<section class="terms-sec">
+    <div class="container">
+        <div class="terms-content mt-3">
+            <p class="policy-start-heading">In this Privacy Policy:</p>
+            <ul class="personal-information">
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">We'll use
+                    the term "Site" to describe our website.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">We'll use
+                    the term "Services" to encompass all the products and
+                    services we offer, both individually and collectively.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">We'll
+                    address you, the individual or organization accessing our Site
+                    or utilizing our Services, as "you" or "your". If you're a purchaser of our Services, we'll
+                    refer to you as our "customer".</li>
+            </ul>
+        </div>
+        <div class="terms-content">
+            <h2>Table of contents</h2>
+            <ul class="table-content">
+                <li><a href="#define"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">Explanation of Terms</a></li>
+                <li><a href="#personal"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">How We Gather Personal Information?</a></li>
+                <li><a href="#collect"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">Types of Information We Gather</a></li>
+                <li><a href="#information"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">Purposes of Using Your Personal Information?</a></li>
+                <li><a href="#Choices"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">Your Options Regarding Your Personal Information</a></li>
+                <li><a href="#protection"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">Safeguarding Personal Information</a></li>
+                <li><a href="#Cookies"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">Cookie Usage</a></li>
+                <li><a href="#Stack"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">Access to Your Personal Information by Instagen AI</a></li>
+                <li><a href="#disclose"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">Sharing Information with External Parties?</a></li>
+                <li><a href="#global"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">Handling Global Transfers and Processing of Your Personal
+                        Information</a>
+                </li>
+                <li><a href="#Retention"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">Storage of Your Personal Information</a></li>
+                <li><a href="#Thirdparty"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">External Links from Third Parties</a></li>
+                <li><a href="#YourConsent"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">Your Agreement</a></li>
+                <li><a href="#Minors"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">Underage Individuals</a></li>
+                <li><a href="#YourRights"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">Your Entitlements</a></li>
+                <li><a href="#privacypolicy"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">Revisions to Our Privacy Policy</a></li>
+                <li><a href="#Provisions"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">Special Provisions by Jurisdiction</a></li>
+                <li><a href="#Contacting"><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                            class="list-style-img">Getting in Touch</a></li>
+            </ul>
+        </div>
+        <div class="terms-content mt-3" id="define">
+            <h2>Explanation of Terms</h2>
+            <p class="mt-3"><b>Data Controller:</b> According to the general data protection regulations, the "Data
+                Controller" is the organization responsible for determining the purposes and methods of processing any
+                Personal Information. Our customers serve as the Data Controllers.
+                <br />
+                <br />
+                <b>Data Processor:</b> A "Data Processor" is an organization that processes Personal Information on
+                behalf of a Data Controller. We act as the Data Processor for our customers and adhere to the
+                regulations outlined in the General Data Protection Regulations (GDPR).
+                <br />
+                <br />
+                <b>Data Processing:</b> Data processing involves any operation or series of operations, whether
+                automated or not, performed on Personal Information. The GDPR explicitly lists examples of data
+                processing, including collection, recording, organization, storage, adaptation, alteration, retrieval,
+                consultation, use, transmission, dissemination, alignment, combination, restriction, erasure, or
+                destruction.
+                <br />
+                <br />
+                <b>Personal Information:</b> Personal information refers to any data that can identify you. This
+                includes details such as your name, address, phone number, or email address. It also encompasses
+                information about your activities on our Site or Services, as well as demographic information like date
+                of birth, gender, location, and preferences, when linked to identifying personal details. Personal
+                Information excludes "aggregate" or other non-personally identifiable information, which pertains to
+                data collected about a group or category of products, services, or users without individual
+                identification.
+            </p>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+        <div class="terms-content mt-3" id="personal">
+            <h2>How We Gather Personal Information?</h2>
+            <p>As a Data Processor, we gather Personal Information from Data Controllers through various means:</p>
+            <ul class="personal-information">
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                        class="list-style-img">Information directly provided by you.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                        class="list-style-img">Information received from third parties.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">We may
+                    obtain information about you, including Personal Information,
+                    from additional third parties, and we might combine this data with other personal information we
+                    hold about you. Should we do so, this Privacy Policy oversees any merged information retained in
+                    personally identifiable form.</li>
+            </ul>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+        <div class="terms-content mt-3" id="collect">
+            <h2>Types of Information We Gather</h2>
+            <p>We may gather the following categories of personal information from you:</p>
+            <ul class="personal-information">
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">Your first
+                    and last name, username and email address.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">The name
+                    of your company.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">Your (or
+                    your company’s) physical address.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                        class="list-style-img">Information voluntarily provided by you through our Services (e.g.,
+                    your birthdate and/or phone number).</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                        class="list-style-img">Information posted to, or gathered from, users of our Services. This
+                    data helps us operate, maintain, and provide you with the features and functionality of our
+                    Services.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">We may
+                    also collect and aggregate information about the usage of our
+                    Site and Services. This includes browser and device data, such as IP address, device type,
+                    screen resolution, browser type, operating system name and version, language, and browser
+                    add-ons. Additionally, this information may include usage data, such as pages visited and links
+                    clicked on our Site, time spent on pages, and referring pages.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">We might
+                    allow third-party online advertising networks to gather
+                    information (via Cookies or similar tracking technology) about your usage, as well as that of
+                    others, on our Services and any mobile or web applications you use. This allows these
+                    third-party networks to display ads that may be relevant to your interests on our Services and
+                    other websites or apps.</li>
+            </ul>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+        <div class="terms-content mt-3" id="information">
+            <h2>Purposes of Using Your Personal Information?</h2>
+            <p>In accordance with this Privacy Policy, we will utilize your Personal Information to assist in providing
+                our Services to you. The information we gather from you may be utilized in the following manners:</p>
+            <ul class="personal-information">
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">Operating,
+                    maintaining, and delivering the features and functionality
+                    of the Services.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">Compiling
+                    statistics and analysis regarding the usage of our Site and
+                    Services.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                        class="list-style-img">Personalizing your user experience.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">Improving
+                    our Site and Services based on the information and feedback
+                    we receive from you.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">Enhancing
+                    customer service by more effectively responding to your
+                    requests and support needs.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">Sending
+                    periodic emails, including information, notifications,
+                    updates, and relevant account-related communications.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                        class="list-style-img">Facilitating your purchase, renewal, and appropriate use of
+                    commercial licenses for our Services if you make a purchase.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">Utilizing
+                    Personal Information for email marketing about Instagen AI
+                    products and services, inviting you to events or surveys, or communicating with you for
+                    marketing purposes. You have the option to opt-out of receiving such communications as described
+                    in the "Your Choices" section below.</li>
+            </ul>
+            <p class="different-class">Additionally, we may employ your Personal Information
+                when necessary to fulfill a legal obligation, including sharing information with government and
+                regulatory authorities when required by law or in response to legal processes, obligations, or requests.
+                <br />
+                <br />
+                We cooperate with government, law enforcement officials, or private parties to comply with and enforce
+                the law. We may disclose your Personal Information to such entities when we believe it is necessary or
+                appropriate to: (i) respond to claims or legal processes, including subpoenas; (ii) protect our rights
+                and safety, as well as those of third parties or the general public; and (iii) halt any activity we deem
+                illegal, unethical, or actionable under the law.
+                <br />
+                <br />
+                We will request Your Agreement before we use or disclose your Personal Information for a materially
+                different purpose than those set forth in this Policy.
+            </p>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+
+        <div class="terms-content mt-3" id="Choices">
+            <h2>Your Choices About Your Personal Information</h2>
+            <p>We might utilize the information we gather to directly communicate with you, including sending email
+                marketing messages about Instagen AI. If you prefer not to receive such emails, you'll have the option to
+                opt out, and we'll strive to honor your request promptly. Even if you opt out of marketing messages,
+                you'll still receive administrative communications from us regarding our Services, such as account
+                verification, purchase confirmations, updates to features, and technical notices
+                <br />
+                <br />
+                Furthermore, you can opt out of allowing third-party online advertising networks to collect information
+                from our Site by adjusting your browser settings on your computer or mobile device. Consult your device
+                or browser's technical documentation for guidance on deleting and disabling cookies and other tracking
+                tools.
+            </p>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+        <div class="terms-content mt-3" id="protection">
+            <h2>Safeguarding Personal Information</h2>
+            <p>Instagen AI is committed to safeguarding your Personal Information by implementing appropriate security
+                measures tailored to the associated risks. We employ organizational, technical, and administrative
+                protocols to prevent unauthorized access, deletion, loss, alteration, or misuse of your data. However,
+                it's essential to acknowledge that no system can offer absolute security. If you suspect any security
+                issues during your interaction with us, please notify us promptly.
+
+
+                <br />
+                <br />
+                You are responsible for maintaining the secrecy of your unique password and account information, and
+                for controlling access to your email communications from Instagen AI. Your privacy settings may also be
+                affected by changes to the functionality of third-party sites and services that you add to the Instagen
+                AI Service, such as single sign on. Instagen AI is not responsible for the functionality or security
+                measures of any third party. Upon becoming aware of a breach of your Personal Information, we will
+                notify you as quickly as we can and will provide timely information relating to the breach as it
+                becomes known in accordance with any applicable laws and regulations or as is reasonably requested
+                by you.
+                <br />
+                <br />
+                It's your responsibility to maintain the confidentiality of your password and account details, as well
+                as manage access to your email communications from Instagen AI. Please be aware that changes to third-party
+                services integrated into the Instagen AI platform, such as single sign-on functionality, may affect your
+                privacy settings. We do not assume responsibility for the functionality or security of third-party
+                services. In the event of a Personal Information breach, we will promptly inform you and provide
+                relevant information in accordance with applicable laws or upon your reasonable request.
+            </p>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+        <div class="terms-content mt-3" id="Cookies">
+            <h2>Safeguarding Personal Information</h2>
+            <p>We utilize cookies to enhance your browsing experience in several ways. These include retaining
+                information so you don't have to re-enter it during your current or subsequent visits to the site,
+                storing your preferences for future visits, compiling anonymized data about site traffic and user
+                interactions, and delivering personalized content, support, or information, including advertisements.
+
+                Session cookies, which are deleted when you log off from the Services or close your browser, and
+                persistent cookies are employed. While most browsers automatically accept cookies, you have the option
+                to adjust your browser settings to decline cookies automatically or prompt you before accepting them.
+                However, please be aware that rejecting cookies may limit your access to certain portions or features of
+                the site or services.
+            </p>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+        <div class="terms-content mt-3" id="Stack">
+            <h2>Access to Your Personal Information by Instagen AI</h2>
+            <p>Selected staff members have permission to retrieve Personal Information in order to assist customers with
+                inquiries regarding our Services, security investigations, or troubleshooting issues related to bug
+                fixes.
+            </p>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+        <div class="terms-content mt-3" id="disclose">
+            <h2>Do we disclose any information to outside parties?</h2>
+            <p>
+                With the exception of the conditions specified below, we refrain from selling, trading, or transferring
+                your Personal Information to external parties.
+            </p>
+            <ul class="personal-information">
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">We may
+                    share your Personal Information with other companies owned by
+                    or under common
+                    ownership as Instagen AI, which also includes our subsidiaries (i.e., any organization we own
+                    or control).</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">These
+                    companies will use your Personal Information in the same way as
+                    we can under
+                    this Privacy Policy, unless otherwise specified.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">We may
+                    disclose your Personal Information to third-party service
+                    providers (for
+                    example, payment processing and data storage and processing facilities) that we use to
+                    provide the Services.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">We limit
+                    the Personal Information provided to these service providers
+                    to that which
+                    is reasonably necessary for them to perform their functions, and we require them to agree to
+                    maintain the confidentiality of such Personal Information.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">We may
+                    contract with third-party service providers to assist us in
+                    better
+                    understanding our Site visitors.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">These
+                    service providers are not permitted to use the information
+                    collected on our
+                    behalf except to help us conduct and improve our business.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">We may
+                    also release your Personal Information when we believe release
+                    is appropriate
+                    to comply with the law, enforce our site policies, or protect our or others’ rights,
+                    property, or safety.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}"
+                        class="list-style-img">Specifically, we may disclose your Personal Information to third
+                    parties under certain circumstances:
+                    (i) to comply with applicable laws, regulations, subpoenas, court orders, legal processes, or
+                    government requests;
+                    (ii) to enforce our Terms of Service, including investigating potential violations;
+                    (iii) to investigate and defend against claims or allegations from third parties;
+                    (iv) to protect the rights, property, or safety of Instagen AI, its users, or the public, as
+                    required or permitted by law; and
+                    (v) to identify, prevent, or address criminal activities, including fraud or stalking, as well
+                    as security or technical issues.
+                </li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">
+                    If you decide to make your Instagen AI applications public, any information or content you choose
+                    to share within your application will be accessible to the general public. Even if you delete
+                    this information from the platform, copies may still be visible in cached or archived pages of
+                    the Service, or if other users have saved or copied that information.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">
+                    If we engage in or plan to engage in a business transaction that changes the structure of our
+                    company, such as a merger, reorganization, joint venture, sale, or change of ownership, we may
+                    share Personal Information to facilitate and finalize the transaction.</li>
+            </ul>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+        <div class="terms-content mt-3" id="global">
+            <h2>Handling Global Transfers and Processing of Your Personal Information</h2>
+            <p>Your Personal Information might be stored and processed in any country where we operate or use service
+                providers. This means that we may collect, transfer, store, and process your Personal Information in
+                countries outside of your own. For instance, some of our third-party providers may be situated in
+                different countries. In such cases, we will implement appropriate security measures to ensure that your
+                privacy rights remain protected, as detailed in this Privacy Policy. By providing your Personal
+                Information, you consent to its transfer, storage, and processing as described.
+                <br />
+                <br />
+                If you reside in the European Union or other regions where data collection and usage laws differ from
+                those in the U.S., please be aware that we may transfer information, including Personal Information, to
+                a country or jurisdiction with different data protection laws. If we transfer your Personal Information
+                from the EU to the United States for processing, we do so in compliance with relevant regulations.
+                Additionally, in certain circumstances, we may need to disclose personal information in response to
+                lawful requests from public authorities, including those related to national security or law
+                enforcement.
+            </p>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+        <div class="terms-content mt-3" id="Retention">
+            <h2>Storage of Your Personal Information</h2>
+            <p>
+                We keep your Personal Information for the duration required to fulfill our Services. Even after we stop
+                providing Services to you, we may retain Personal Information as necessary to meet our legal
+                obligations. When retaining data, we adhere to any time limits and records retention requirements
+                stipulated by relevant laws.
+            </p>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+        <div class="terms-content mt-3" id="Thirdparty">
+            <h2>External Links from Third Parties</h2>
+            <p>The Services might offer links to other websites. These websites function independently from us and
+                maintain their own privacy policies and notices, which we recommend you review. If a linked website is
+                not owned or controlled by us, we are not accountable for its content or privacy practices.
+            </p>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+        <div class="terms-content mt-3" id="YourConsent">
+            <h2>Your Agreement</h2>
+            <p>By using our site, you consent to this Privacy Policy.
+            </p>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+        <div class="terms-content mt-3" id="Minors">
+            <h2>Underage Individuals</h2>
+            <p>Our Services are not intended for individuals under the age of thirteen, and we respectfully ask that
+                they refrain from providing any Personal Information through the Services.
+            </p>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+        <div class="terms-content mt-3" id="YourRights">
+            <h2>Your Entitlements</h2>
+            <p>Other rights you have include the rights to:</p>
+            <ul class="personal-information">
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">Ask for a
+                    copy of your Personal Information</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">Ask us to
+                    correct your Personal Information that is inaccurate,
+                    incomplete, or
+                    outdated</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">Ask us to
+                    transfer your Personal Information to other
+                    organizations.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">Ask us to
+                    erase certain categories or types of information</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">If you
+                    choose to remove your Personal Information, you acknowledge
+                    that we may retain
+                    archived copies of your Personal Information in order to satisfy our legal obligations, or
+                    where we reasonably believe that we have a legitimate reason to do so.</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">Ask us to
+                    restrict certain processing</li>
+                <li><img src="{% static 'instagen/assets/images/list-style-img.png'%}" class="list-style-img">You have
+                    the right to object to processing of Personal Information.
+                    Where we have
+                    asked for Your Agreement to process information, you have the right to withdraw this consent
+                    at any time.</li>
+            </ul>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+        <div class="terms-content mt-3" id="privacypolicy">
+            <h2>Revisions to Our Privacy Policy</h2>
+            <p>If we make changes to our privacy policy, we will update this page to reflect those changes. In the event
+                that we intend to use Personal Data collected through the Site in a significantly different manner than
+                stated at the time of collection, we will notify users via email and/or by posting a notice on our Site
+                at least 30 days prior to implementing such changes, or by other means as mandated by law.
+            </p>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+        <div class="terms-content mt-3" id="Provisions">
+            <h2>Special Provisions by Jurisdiction</h2>
+            <ul class="personal-information">
+                <li>Residents of the European Economic Area and Switzerland: The Data Protection Officer
+                    can be contacted at business@instagen-ai.com
+                </li>
+            </ul>
+            <div href="#" id="backtotop">Back to top</div>
+        </div>
+        <div class="terms-content mt-3" id="Contacting">
+            <h2>Getting in Touch</h2>
+            <p>If you would like to submit a data rights request (also known as a data subject access request),
+                please email business@instagen-ai.com.
+                <br />
+                <br />
+                If you have any other questions, comments, or concerns about this privacy policy, please contact us
+                using the following contact information:
+                <br />
+                <br />
+                Instagen AI (Eigen Inc.)
+                <br />
+                Attn: Privacy
+                <br />
+                88 Webster Ave
+                <br />
+                Cambridge, MA 02141
+                <br />
+                business@instagen-ai.com
+                <br />
+                <br />
+                Instagen AI, (Eigen Inc.) Privacy Policy
+                <br />
+                Last Updated: June 27, 2023
+            </p>
+            <a href="#" id="backtotop">Back to top</a>
+        </div>
+
+    </div>
+</section>
+<!-- terms-content-sec-end -->
+
+
+<!-- contactus modal -->
+<!-- Button trigger modal -->
+
+
+<!-- Modal -->
+<div class="modal fade" id="contactusmodal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+    aria-labelledby="contactusmodalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <section class="contact-sec">
+                <div class="contact-sec-content">
+                    <div class="d-flex">
+                        <ul class="nav nav-tabs nav-pills register-tabs border-0" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" role="tab" href="#login" data-bs-toggle="tab">Subscribe
+                                    Now</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="tab-content create_post_tabcontent">
+                        <div class="tab-pane active tab-spacing ps-0 mt-5" id="login" role="tabpanel">
+                            <div class="tabs-input">
+                                <img src="{% static 'instagen/assets/images/nameicon.png'%}">
+                                <input type="email" class="form-control" placeholder="Name">
+                            </div>
+                            <div class="tabs-input">
+                                <img src="{% static 'instagen/assets/images/gradient-email.png'%}">
+                                <input type="email" class="form-control" placeholder="Email">
+                            </div>
+                            <div class="tabs-input">
+                                <img src="{% static 'instagen/assets/images/jobicon.png'%}">
+                                <input type="email" class="form-control" placeholder="Job title">
+                            </div>
+                            <div class="tabs-input">
+                                <img src="{% static 'instagen/assets/images/companyicon.png'%}">
+                                <input type="password" class="form-control" placeholder="Company Name">
+                            </div>
+                            <div class="my-3 d-flex justify-content-between align-items-center login-footer">
+                                <button class="sign-up-btn wb arrow cmn-font ps-0" id="nextPageBtn"><img
+                                        src="{% static 'instagen/assets/images/left-arrow.png'%}" class="bounce me-3"
+                                        alt="img" data-bs-dismiss="modal"> Go Back </button>
+                                <button class="sign-up-btn cmn-font">Submit <img
+                                        src="{% static 'instagen/assets/images/right-arrow.png'%}" class="bounce ms-2"
+                                        alt="img">
+                                </button>
+                            </div>
+                        </div>
+                        <div class="tab-pane tab-spacing tab-spacing" id="signup" role="tabpanel">
+
+                        </div>
+
+                    </div>
+
+
+
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+
+
+{% endblock %}

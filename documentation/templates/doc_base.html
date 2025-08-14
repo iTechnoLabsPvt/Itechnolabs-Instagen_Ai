@@ -1,0 +1,141 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset='utf-8' />
+    <meta http-equiv='X-UA-Compatible' content='IE=edge' />
+    <title>{% block title%}{%endblock%} | Stealth-ai</title>
+
+      <!-- Google Tag Manager -->
+    <script>(function (w, d, s, l, i) {
+        w[l] = w[l] || []; w[l].push({
+        'gtm.start':
+            new Date().getTime(), event: 'gtm.js'
+        }); var f = d.getElementsByTagName(s)[0],
+        j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
+            'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+    })(window, document, 'script', 'dataLayer', 'GTM-W9G8ZL2Z');</script>
+    <!-- End Google Tag Manager -->
+
+    <meta name='viewport' content='width=device-width, initial-scale=1' />
+    <link rel="icon" type="image/svg" href="{% static 'assets/img/CVLogo.ico' %}" />
+    <link rel="icon" type="image/svg" href="{% static 'assets/favicon.png' %}" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+
+    <link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/perfect-scrollbar.min.css' %}" />
+    <link defer rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/animate.css' %}" />
+    <link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/styles.css' %}">
+    <link rel='stylesheet' type='text/css' media='screen' href="{% static 'assets/css/toggle_button.css' %}">
+
+    <script src="{% static 'assets/js/perfect-scrollbar.min.js' %}"></script>
+    <script defer src="{% static 'assets/js/popper.min.js' %}"></script>
+    <script defer src="{% static 'assets/js/tippy-bundle.umd.min.js' %}"></script>
+    <script defer src="{% static 'assets/js/sweetalert.min.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+
+    <style>
+        .hover-effect:hover {
+            border-radius: 10px;
+            border: 1px solid #4a5568;
+            /* Change border color on hover */
+        }
+
+        .hover-effect {
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            /* Change border color on hover */
+        }
+
+        /* CSS rules for all sections */
+        section {
+            padding: 33px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+        }
+
+        .mt-2 {
+            margin-top: 1rem;
+            /* Adjust margin-top as needed */
+        }
+
+        .text-lg {
+            font-size: 1.125rem;
+            /* Adjust font size as needed */
+        }
+
+        .prose {
+            max-width: 100%;
+            /* Remove the max-width restriction */
+        }
+
+        .prose p {
+            margin-bottom: 1rem;
+            /* Adjust margin-bottom as needed */
+        }
+
+        .hover-effect:hover {
+            border-radius: 10px;
+            border: 1px solid #4a5568;
+            /* Change border color on hover */
+        }
+
+        .hover-effect {
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            /* Change border color on hover */
+        }
+    </style>
+
+    {% block style %}
+    {% endblock %}
+
+</head>
+
+<body class="antialiased relative font-nunito text-sm font-normal overflow-x-hidden" style="background-color: #f7f6f5;"
+    :class="[ $store.app.sidebar ? 'toggle-sidebar' : '', $store.app.theme === 'dark' || $store.app.isDarkMode ?  'dark' : '', $store.app.menu, $store.app.layout,$store.app.rtlClass]">
+
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W9G8ZL2Z" height="0" width="0"
+        style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <!-- sidebar menu overlay -->
+    <div x-cloak class="fixed inset-0 bg-[black]/60 z-50 lg:hidden" :class="{ 'hidden': !$store.app.sidebar }"
+        @click="$store.app.toggleSidebar()"></div>
+
+    <!-- screen loader -->
+
+    <div class="main-container text-black dark:text-white-dark" :class="[$store.app.navbar]">
+
+        {% include 'components/doc-sidebar.html' %}
+
+        <div class="main-content">
+
+            <div class="p-6 animate__animated" :class="[$store.app.animation]">
+
+                <!-- Test div -->
+                {% block main %}
+                <!-- Test div -->
+                {% endblock %}
+
+                {% include 'components/doc-footer.html' %}
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'assets/js/alpine-collaspe.min.js' %}"></script>
+    <script src="{% static 'assets/js/alpine-persist.min.js' %}"></script>
+    <script defer src="{% static 'assets/js/alpine.min.js' %}"></script>
+    <script src="{% static 'assets/js/custom.js' %}"></script>
+    <script defer src="{% static 'assets/js/alpine-ui.min.js' %}"></script>
+    <script defer src="{% static 'assets/js/alpine-focus.min.js' %}"></script>
+
+    {% block script %}
+    {% endblock %}
+
+</html>

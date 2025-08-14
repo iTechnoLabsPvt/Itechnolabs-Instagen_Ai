@@ -1,0 +1,278 @@
+{% extends 'components/layouts/default.html' %}
+{% load static %}
+
+{% block content %}
+<div x-data="analytics">
+
+    {% if show_quota_warning %}
+    <div class="flex items-center p-3.5 mb-4 rounded text-white bg-danger">
+        <span class="text-white w-6 h-6 ltr:mr-4 rtl:ml-4">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6">
+                <path d="M19.0001 9.7041V9C19.0001 5.13401 15.8661 2 12.0001 2C8.13407 2 5.00006 5.13401 5.00006 9V9.7041C5.00006 10.5491 4.74995 11.3752 4.28123 12.0783L3.13263 13.8012C2.08349 15.3749 2.88442 17.5139 4.70913 18.0116C9.48258 19.3134 14.5175 19.3134 19.291 18.0116C21.1157 17.5139 21.9166 15.3749 20.8675 13.8012L19.7189 12.0783C19.2502 11.3752 19.0001 10.5491 19.0001 9.7041Z" stroke="currentColor" stroke-width="1.5"></path>
+                <path d="M7.5 19C8.15503 20.7478 9.92246 22 12 22C14.0775 22 15.845 20.7478 16.5 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                <path d="M12 6V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+            </svg>
+        </span>
+        <span><strong class="ltr:mr-1 rtl:ml-1">Warning!</strong>Your customers won't be able to use any chatbots as your <b>no of runs</b> quote is exhausted. Please Upgrade</span>
+        <a href="{% url 'dashboard:subscribe' %}" class="btn btn-sm bg-white text-black ltr:ml-auto rtl:mr-auto">Upgrade</a>
+    </div>
+    {% endif %}
+    
+    <div class="flex items-center justify-between mb-4 flex-wrap gap-4">
+        <h2 class="text-xl">Chatbot Analytics</h2>
+    </div>
+
+    <div class="panel">
+        <div class=""></div>
+        <table class="table-striped">
+            <thead>
+                <tr>
+                    <th>Chatbot Name</th>
+                    <th>No Of Runs This Month</th>
+                    <th>Positive Feedback</th>
+                    <th>Negative Feedback</th>
+                    <th>Reports</th>
+                    <th>Positive Feedback Percentage</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Loop through each chatbot's analytics data -->
+                {% for chatbot,report in chatbot_analytics %}
+                <tr>
+                    <td><a class="hover:text-primary" href="{% url 'dashboard:compose_chatbot' chatbot.id %}">{{chatbot.chatbot_name }}</a></td>
+                    <td>{{chatbot.no_of_runs}}</td>
+                    <td><a class="hover:text-primary" href="javascript:;" type="button" @click="showFeedback(true,'{{chatbot.id}}','{{chatbot.chatbot_name}}')">{{ chatbot.positive_feedback_count }}</a></td>
+                    <td><a class="hover:text-primary" href="javascript:;" type="button" @click="showFeedback(false,'{{chatbot.id}}','{{chatbot.chatbot_name}}')">{{ chatbot.negative_feedback_count }}</a></td>
+                    <td><a class="hover:text-primary" href="javascript:;" type="button" @click="showReport('{{chatbot.id}}','{{chatbot.chatbot_name}}')">{{ report.report_count }}</a></td>
+                    <td x-text="calculatePercentage({{chatbot.positive_feedback_count}},{{chatbot.negative_feedback_count}})"></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Feedbacks of chatbot Modal -->
+    <div class="fixed inset-0 bg-[black]/60 z-[999] hidden overflow-y-auto" :class="openFeedbackModel && '!block'">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div x-show="openFeedbackModel" x-transition x-transition.duration.300 @click.outside="openFeedbackModel = false, selectedChatbot=null"
+                class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-5xl maxwlg my-8">
+                <div class="flex bg-[#fbfbfb] dark:bg-[#121c2c] items-center justify-between px-5 py-3">
+                    <h5 class="font-bold text-lg" x-text="`${feedbackType} Feedbacks of chatbot : ${selectedChatbot}`"></h5>
+                    <hr>
+                </div>
+                <div class="p-5">
+                    <div class="dark:text-white-dark/70 text-base font-medium text-[#1f2937]">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#Chatbot Name</th>
+                                        <th>Created At</th>
+                                        <th>Input</th>
+                                        <th>Output</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <template x-for="data in feedback_list">
+                                        <tr>
+                                            <td class="font-semibold" x-text="data.chatbot_name"></td>
+                                            <td x-text="convertDate(data.created_at)"></td>
+                                            <td x-text="data.input_question"></td>
+                                            <td x-html="data.output_response"></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+
+                            </table>
+                        </div>
+
+                    </div>
+                    <div class="flex justify-end items-center mt-8">
+                        <button type="button" class="btn btn-outline-danger"
+                            @click="openFeedbackModel = false, selectedChatbot=null">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+     <!-- Reports of chatbot Modal -->
+     <div class="fixed inset-0 bg-[black]/60 z-[999] hidden overflow-y-auto" :class="openReportModel && '!block'">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div x-show="openReportModel" x-transition x-transition.duration.300 @click.outside="openReportModel = false, selectedChatbot=null"
+                class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-5xl maxwlg my-8">
+                <div class="flex bg-[#fbfbfb] dark:bg-[#121c2c] items-center justify-between px-5 py-3">
+                    <h5 class="font-bold text-lg" x-text="`Reports of chatbot : ${selectedChatbot}`"></h5>
+                    <hr>
+                </div>
+                <div class="p-5">
+                    <div class="dark:text-white-dark/70 text-base font-medium text-[#1f2937]">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#Chatbot Name</th>
+                                        <th>Created At</th>
+                                        <th>Input</th>
+                                        <th>Output</th>
+                                        <th>Reason</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <template x-for="data in report_list">
+                                        <tr>
+                                            <td class="font-semibold" x-text="data.chatbot_name"></td>
+                                            <td x-text="convertDate(data.reported_at)"></td>
+                                            <td x-text="data.input_question"></td>
+                                            <td x-html="data.output_response"></td>
+                                            <td x-text="data.report_reason"></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+
+                            </table>
+                        </div>
+
+                    </div>
+                    <div class="flex justify-end items-center mt-8">
+                        <button type="button" class="btn btn-outline-danger"
+                            @click="openReportModel = false, selectedChatbot=null">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("alpine:init", () => {
+        Alpine.data("analytics", () => ({
+
+            selectedChatbot: null,
+            feedbackType : null,
+            openFeedbackModel: false,
+            feedback_list: [],
+
+            openReportModel: false,
+            report_list: [],
+
+            init() {
+            },
+
+            calculatePercentage(Positive,Negative){
+                let num = Positive;
+                let den = Positive+Negative
+
+                if (den == 0){
+                    return '0 %';
+                }
+                
+                return ((num/den)*100).toFixed(1) + ' %';
+            },
+
+            showFeedback(is_positive,chatbot_id,chatbot_name) {
+
+                let requestOptions = {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{csrf_token}}',
+                    },
+                    body : JSON.stringify({'is_positive': is_positive})
+                };
+                
+
+                fetch(`/dashboard/api/feedback/${chatbot_id}/`, requestOptions)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+
+                        return response.json();
+                    })
+                    .then(data => {
+
+                        this.feedback_list = data;
+
+                        this.openFeedbackModel = true;
+                        this.selectedChatbot = chatbot_name;
+                        this.feedbackType = is_positive ? 'Positive' : 'Negative';
+
+                    })
+                    .catch(error => {
+                        console.error('Something Went wrong', error);
+                    });
+
+            },
+
+            showReport(chatbot_id,chatbot_name) {
+
+                let requestOptions = {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{csrf_token}}',
+                    },
+                };
+
+
+                fetch(`/dashboard/api/report/${chatbot_id}/`, requestOptions)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+
+                        return response.json();
+                    })
+                    .then(data => {
+
+
+                        this.report_list = data;
+
+                        this.openReportModel = true;
+                        this.selectedChatbot = chatbot_name;
+
+                    })
+                    .catch(error => {
+                        console.error('Something Went wrong', error);
+                    });
+
+                },
+
+            convertDate(isoDate) {
+
+                // Create a Date object from the ISO 8601 string
+                const date = new Date(isoDate);
+
+                // Extract the date components
+                const day = date.getUTCDate();
+                const month = date.getUTCMonth() + 1; // Months are zero-based
+                const year = date.getUTCFullYear();
+
+                // Extract the time components
+                const hours = date.getUTCHours();
+                const minutes = date.getUTCMinutes();
+                const seconds = date.getUTCSeconds();
+
+                // Format the date components to ensure two digits
+                const formattedDay = day < 10 ? `0${day}` : day;
+                const formattedMonth = month < 10 ? `0${month}` : month;
+
+                // Format the time components to ensure two digits
+                const formattedHours = hours < 10 ? `0${hours}` : hours;
+                const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
+                // const formattedSeconds = seconds < 10 ? `0${seconds}` : seconds;
+
+                // Combine into the desired format DD/MM/YYYY HH:MM:SS
+                return `${formattedDay}/${formattedMonth}/${year} ${formattedHours}:${formattedMinutes}`;
+
+
+            },
+
+        }));
+    });
+</script>
+{% endblock %}

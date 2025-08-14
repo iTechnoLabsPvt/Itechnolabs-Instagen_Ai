@@ -1,0 +1,1 @@
+0 6 1 * * cd /app && python manage.py reset_chatbots_runs >> /var/log/cron.log 2>&1

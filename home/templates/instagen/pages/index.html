@@ -1,0 +1,859 @@
+{% extends "components/base.html" %}
+{% load static %}
+
+{% block content %}
+
+  <!-- Header-sec-end -->
+  <!-- Banner-sec-start -->
+  <section class="banner-sec">
+    <div class="container">
+      <div class="banner-shade"></div>
+      <div class="row">
+        <div class="col-md-12">
+          <div class="banner-text text-light text-center">
+            <h1 class="banner-heading cmn-font">Build Powerful <span>Generative AI</span><br /> Apps in Minutes</h1>
+            <p class="banner-description">The GenAI platform to build AI agents that make<br>your enterprise efficient and productive.</p>
+              
+            <button class="sign-up-btn cmn-font banner-spacing-btn" data-bs-toggle="modal" data-bs-target="#contactusmodal">Book A Demo <img src="{% static 'instagen/assets/images/right-arrow.png' %} "
+                class="bounce ms-2" alt="img"> </button>
+            <a class="sign-up-btn wb arrow cmn-font" href="{% url 'dashboard:home' %}">Build AI Assistants <img src="{% static 'instagen/assets/images/right-arrow.png' %} "
+              class="bounce ms-2" alt="img"> </a>
+          </div>
+          <div class="right-side-img up-down">
+            <img src="{% static 'instagen/assets/images/Right.png' %} " alt="img">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- Banner-sec-end -->
+  <!-- Input-openAi-sec-start -->
+  <section class="Input-openAi-sec">
+    <div class="Input-openAi-shade"></div>
+    <div class="container">
+      <div class="Input-openAi-content">
+        <video muted loop playsinline autoplay class="video-w">
+          <source src="{% static 'instagen/assets/images/final-Sequence.mp4'%}" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </section>
+  <!-- Input-openAi-sec-end -->
+
+  {% comment %}
+  <!-- trusted-sec-start -->
+  <section class="trusted-sec">
+    <div class="container">
+      <div class="section-heading text-center">
+        <h4 class="cmn-font">Trusted by thousands of Organizations</h4>
+      </div>
+    </div>
+    <div class="trusted-running mt-5">
+      <div class="container-fluid">
+        <div class="marquee marquee--reverse"> 
+          <div class="marquee__group text-light">
+            <img src="{% static 'instagen/assets/images/trusted1.png' %} ">
+            <img src="{% static 'instagen/assets/images/trusted2.png' %} ">
+            <img src="{% static 'instagen/assets/images/trusted3.png' %} ">
+            <img src="{% static 'instagen/assets/images/trusted4.png' %} ">
+            <img src="{% static 'instagen/assets/images/trusted5.png' %} ">
+          </div>
+
+          <div aria-hidden="true" class="marquee__group text-light" id="trusted_responsive">
+            <img src="{% static 'instagen/assets/images/trusted1.png' %} ">
+            <img src="{% static 'instagen/assets/images/trusted2.png' %} ">
+            <img src="{% static 'instagen/assets/images/trusted3.png' %} ">
+            <img src="{% static 'instagen/assets/images/trusted4.png' %} ">
+            <img src="{% static 'instagen/assets/images/trusted5.png' %} ">
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- <div class="trusted-running1 mt-4">
+      <div class="container-fluid">
+        <div class="marquee marquee--reverse">
+          <div class="marquee__group1 text-light">
+            <img src="{% static 'instagen/assets/images/trusted4.png' %} ">
+            <img src="{% static 'instagen/assets/images/trusted2.png' %} ">
+            <img src="{% static 'instagen/assets/images/trusted5.png' %} ">
+            <img src="{% static 'instagen/assets/images/trusted3.png' %} ">
+            <img src="{% static 'instagen/assets/images/trusted1.png' %} ">
+          </div>
+
+          <div aria-hidden="true" class="marquee__group1 text-light">
+            <img src="{% static 'instagen/assets/images/trusted4.png' %} ">
+            <img src="{% static 'instagen/assets/images/trusted2.png' %} ">
+            <img src="{% static 'instagen/assets/images/trusted5.png' %} ">
+            <img src="{% static 'instagen/assets/images/trusted3.png' %} ">
+            <img src="{% static 'instagen/assets/images/trusted1.png' %} ">
+          </div>
+        </div>
+      </div>
+    </div> -->
+  </section>
+  <!-- trusted-sec-end -->
+  {% endcomment %}
+  
+  <!-- solution-sec-start -->
+  <section class="solution-sec">
+    <div class="container">
+      <div class="solution-sec-content">
+        <div class="Input-openAi-shade"></div>
+        <div class="section-heading text-center">
+          <h4 class="cmn-font">Solution for Every Industry</h4>
+        </div>
+        <div class="d-flex justify-content-center mt-4">
+          <ul class="nav nav-tabs nav-pills border-0" role="tablist">
+            <li class="nav-item">
+              <a class="nav-link active" role="tab" href="#Retail" data-bs-toggle="tab">Retail</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#Healthcare" role="tab" data-bs-toggle="tab">Healthcare</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#Finance" role="tab" data-bs-toggle="tab">Finance</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#Education" role="tab" data-bs-toggle="tab">Education</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#Manufacturing" role="tab" data-bs-toggle="tab">Manufacturing</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#Industries" role="tab" data-bs-toggle="tab">All Industries</a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="tab-content create_post_tabcontent">
+          <div class="tab-pane active tab-spacing" id="Retail" role="tabpanel">
+            <div class="mt-5 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon1.png' %} ">
+              <div>
+              <h5 class="tab-heading">Smart Recommendations</h5>
+              <p class="tab-description">Craft AI chatbots that analyze customer behavior and recommend relevant
+                products, boosting sales and<br /> customer satisfaction.</p></div>
+            </div>
+            <div class="mt-3 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon2.png' %} ">
+              <div>
+              <h5 class="tab-heading">Personalized marketing campaigns</h5>
+              <p class="tab-description">
+                Leverage AI to segment customer demographics and deliver targeted marketing offers.</p></div>
+            </div>
+            <div class="mt-3 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon3.png' %} ">
+              <div>
+              <h5 class="tab-heading">24/7 customer support</h5>
+              <p class="tab-description">
+                Design AI chatbots to answer customer inquiries, resolve issues, and provide real-time support.</p></div>
+            </div>
+          </div>
+          <div class="tab-pane tab-spacing tab-spacing" id="Healthcare" role="tabpanel">
+            <div class="mt-5 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon1.png' %} ">
+              <div>
+              <h5 class="tab-heading">Virtual assistants</h5>
+              <p class="tab-description">Build chatbots for appointment scheduling, insurance inquiries, and medication
+                reminders,<br /> alleviating administrative burdens for staff.</p></div>
+            </div>
+            <div class="mt-3 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon2.png' %} ">
+              <div>
+              <h5 class="tab-heading">AI-powered diagnostics</h5>
+              <p class="tab-description">
+                Train AI models to assist in analyzing medical scans and identifying potential health issues.</p></div>
+            </div>
+            <div class="mt-3 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon3.png' %} ">
+              <div>
+              <h5 class="tab-heading">Personalized treatment plans</h5>
+              <p class="tab-description">Develop AI agents to tailor treatment recommendations based on individual
+                patient data and<br /> medical history.</p></div>
+            </div>
+          </div>
+          <div class="tab-pane tab-spacing tab-spacing" id="Finance" role="tabpanel">
+            <div class="mt-5 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon1.png' %} ">
+              <div>
+              <h5 class="tab-heading">Automated fraud detection</h5>
+              <p class="tab-description">Implement AI systems to analyze transactions and identify fraudulent activities
+                in real-time.</p></div>
+            </div>
+            <div class="mt-3 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon2.png' %} ">
+              <div>
+              <h5 class="tab-heading">Data-driven risk assessment</h5>
+              <p class="tab-description">
+                Develop AI models to assess creditworthiness and predict potential financial risks.</p></div>
+            </div>
+            <div class="mt-3 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon3.png' %} ">
+              <div>
+              <h5 class="tab-heading">Algorithmic trading</h5>
+              <p class="tab-description">Build AI-powered trading platforms for faster and more informed investment
+                decisions.</p></div>
+            </div>
+          </div>
+          <div class="tab-pane tab-spacing tab-spacing" id="Education" role="tabpanel">
+            <div class="mt-5 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon1.png' %} ">
+              <div>
+              <h5 class="tab-heading">Personalized learning assistants</h5>
+              <p class="tab-description">Build AI tutors that adapt to individual student learning styles and provide
+                targeted support.</p></div>
+            </div>
+            <div class="mt-3 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon2.png' %} ">
+              <div>
+              <h5 class="tab-heading">Automated content creation</h5>
+              <p class="tab-description">
+                Utilize AI to personalize learning materials based on student needs and progress.</p></div>
+            </div>
+            <div class="mt-3 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon3.png' %} ">
+              <div>
+              <h5 class="tab-heading">Intelligent grading systems</h5>
+              <p class="tab-description">Develop AI-powered tools to automate grading tasks and provide students with
+                immediate feedback.</p></div>
+            </div>
+          </div>
+          <div class="tab-pane tab-spacing tab-spacing" id="Manufacturing" role="tabpanel">
+            <div class="mt-5 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon1.png' %} ">
+              <div>
+              <h5 class="tab-heading">Intelligent automation</h5>
+              <p class="tab-description">Train AI robots for assembly line tasks, optimizing production efficiency and
+                reducing<br /> human error.</p></div>
+            </div>
+            <div class="mt-3 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon2.png' %} ">
+              <div>
+              <h5 class="tab-heading">Predictive maintenance</h5>
+              <p class="tab-description">Develop AI systems to forecast equipment failures, preventing downtime and
+                minimizing<br /> maintenance costs.</p></div>
+            </div>
+            <div class="mt-3 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon3.png' %} ">
+              <div>
+              <h5 class="tab-heading">Quality control automation</h5>
+              <p class="tab-description">Implement AI-powered visual inspection systems to ensure consistent product
+                quality.</p></div>
+            </div>
+          </div>
+          <div class="tab-pane tab-spacing" id="Industries" role="tabpanel">
+            <div class="mt-5 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon1.png' %} ">
+              <div>
+              <h5 class="tab-heading">10X Productivity</h5>
+              <p class="tab-description">Build AI agents that can interact with enterprise knowledge base and help in
+                making data<br /> driven decisions 10X faster.</p></div>
+            </div>
+            <div class="mt-3 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon2.png' %} ">
+              <div>
+              <h5 class="tab-heading">Optimize Operations</h5>
+              <p class="tab-description">Design AI chatbots to answer customer inquiries, resolve issues, and provide
+                real-<br />time support.</p></div>
+            </div>
+            <div class="mt-3 d-flex gap-3 align-items-start solution-tabbing">
+              <img src="{% static 'instagen/assets/images/solution-tab-icon3.png' %} ">
+              <div>
+              <h5 class="tab-heading">Shape Product launches</h5>
+              <p class="tab-description">Analyze sentiments from customer feedback, social feed and surveys to guide
+                feature launches.</p></div>
+            </div>
+          </div>
+        </div>
+
+
+
+      </div>
+    </div>
+  </section>
+  <!-- solution-sec-end -->
+
+  {% comment %}
+  <!-- ai-application-sec-start -->
+  <section class="ai-application-sec">
+    <div class="container">
+      <div class="section-heading text-center">
+        <h4 class="cmn-font">Build & Deploy Custom AI Applications</h4>
+        <p>Create your own Chat bot based on your requirements.</p>
+      </div>
+      <div class="ai-application-img text-center">
+        <img src="{% static 'instagen/assets/images/application-image.png' %} " class="img-fluid" alt="img">
+      </div>
+      <div class="ai-application-content">
+        <div class="row">
+          <div class="col-lg-6 col-md-12 col-sm-12">
+            <div class="ai-cards">
+              <div class="ai-cards-img">
+                <img src="{% static 'instagen/assets/images/ai-card1.png' %} " alt="img" class="">
+              </div>
+              <div class="text-light">
+                <h5 class="ai-card-heading">No Code Required</h5>
+                <p class="ai-card-description mb-0">
+                  Utilize GenAI's no-code platform to craft and deploy bespoke AI assistants, optimizing your enterprise's efficiency. Access tutorials for guidance.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6 col-md-12 col-sm-12">
+            <div class="ai-cards">
+              <div class="ai-cards-img">
+                <img src="{% static 'instagen/assets/images/ai-card2.png' %} " alt="img" class="">
+              </div>
+              <div class="text-light">
+                <h5 class="ai-card-heading">One Click Deploy</h5>
+                <p class="ai-card-description mb-0">Utilize Stealth-ai's protected cloud to deploy AI Chatbots, enabling accessibility across Twilio, Whatsapp, Slack, Messenger, Webchat, and Teams.
+
+
+
+
+
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6 col-md-12 col-sm-12">
+            <div class="ai-cards">
+              <div class="ai-cards-img">
+                <img src="{% static 'instagen/assets/images/ai-card3.png' %} " alt="img" class="">
+              </div>
+              <div class="text-light">
+                <h5 class="ai-card-heading">Ready to use Templates</h5>
+                <p class="ai-card-description mb-0">Utilize practical templates for real scenarios, crafting AI in minutes.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6 col-md-12 col-sm-12">
+            <div class="ai-cards">
+              <div class="ai-cards-img">
+                <img src="{% static 'instagen/assets/images/ai-card4.png' %} " alt="img" class="">
+              </div>
+              <div class="text-light">
+                <h5 class="ai-card-heading">Full Stack Support</h5>
+                <p class="ai-card-description mb-0">Leverage the expertise of former Google Gen AI leaders for deploying AI applications with years of experience.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6 col-md-12 col-sm-12">
+            <div class="ai-cards">
+              <div class="ai-cards-img">
+                <img src="{% static 'instagen/assets/images/ai-card5.png' %} " alt="img" class="">
+              </div>
+              <div class="text-light">
+                <h5 class="ai-card-heading">Use multiple AI Models</h5>
+                <p class="ai-card-description mb-0">
+                  Select the appropriate model for each step in your workflow, seamlessly toggling between  dall-e-3, GPT-4,  tts-1, Mistral, and private models within a unified application.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-6 col-md-12 col-sm-12">
+            <div class="ai-cards">
+              <div class="ai-cards-img">
+                <img src="{% static 'instagen/assets/images/ai-card6.png' %} " alt="img" class="">
+              </div>
+              <div class="text-light">
+                <h5 class="ai-card-heading">Integrate with other Apps</h5>
+                <p class="ai-card-description mb-0">Link up with Slack, Google, Calendly, Twilio, and numerous other services effortlessly.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div class="ai-application-shade"></div>
+  </section>
+  <!-- ai-application-sec-end -->
+  {% endcomment %}
+
+  <!-- co-pilot-sec-start -->
+  <section class="co-pilot-sec">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4 col-md-4 col-sm-12">
+          <div class="section-heading text-start">
+            <h4 class="cmn-font">Build your AI co-pilot with Instagen</h4>
+          </div>
+        </div>
+        <div class="col-lg-8 col-md-8 col-sm-12">
+          <div class="swiper mySwiper">
+            <div class="swiper-wrapper">
+              <div class="swiper-slide gap-5">
+                <div class="row">
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel1.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Customer Support</p></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel2.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Chat with Knowledge base</p></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel3.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Marketing Co-Pilot</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel4.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Sales Co-Pilot</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel5.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Document Summarizer</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel6.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">content writing</p></div>
+                  </div>
+                </div>
+              </div>
+              <!-- <div class="swiper-slide gap-5">
+                <div class="row">
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel1.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Customer Support</p></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel2.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Chat with Knowledge base</p></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel3.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Marketing Co-Pilot</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel4.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Sales Co-Pilot</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel5.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Document Summarizer</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel6.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">content writing</p></div>
+                  </div>
+                </div>
+              </div>
+              <div class="swiper-slide gap-5">
+                <div class="row">
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel1.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Customer Support</p></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel2.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Chat with Knowledge base</p></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel3.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Marketing Co-Pilot</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel4.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Sales Co-Pilot</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel5.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Document Summarizer</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel6.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">content writing</p></div>
+                  </div>
+                </div>
+              </div>
+              <div class="swiper-slide gap-5">
+                <div class="row">
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel1.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Customer Support</p></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel2.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Chat with Knowledge base</p></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel3.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Marketing Co-Pilot</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel4.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Sales Co-Pilot</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel5.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Document Summarizer</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel6.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">content writing</p></div>
+                  </div>
+                </div>
+              </div>
+              <div class="swiper-slide gap-5">
+                <div class="row">
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel1.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Customer Support</p></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel2.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Chat with Knowledge base</p></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel3.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Marketing Co-Pilot</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel4.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Sales Co-Pilot</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel5.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Document Summarizer</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel6.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">content writing</p></div>
+                  </div>
+                </div>
+              </div>
+              <div class="swiper-slide gap-5">
+                <div class="row">
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel1.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Customer Support</p></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel2.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Chat with Knowledge base</p></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel3.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Marketing Co-Pilot</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel4.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Sales Co-Pilot</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel5.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Document Summarizer</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel6.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">content writing</p></div>
+                  </div>
+                </div>
+              </div>
+              <div class="swiper-slide gap-5">
+                <div class="row">
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel1.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Customer Support</p></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel2.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Chat with Knowledge base</p></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel3.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Marketing Co-Pilot</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel4.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Sales Co-Pilot</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel5.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">Document Summarizer</p></div>
+                  </div>
+                  <div class="col-4 mt-4">
+                    <div class="">
+                    <img src="{% static 'instagen/assets/images/crousel6.png' %} " class="img-fluid m-auto">
+                    <p class="text-light">content writing</p></div>
+                  </div>
+                </div>
+              </div> -->
+                </div>
+               
+
+            <div class="swiper-pagination"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- co-pilot-sec-end -->
+  <!-- enterprise-sec-start -->
+  <section class="enterprise-sec">
+    <div class="enterprise-shade"></div>
+    <div class="container">
+      <div class="solution-sec-content" id="solution-spacing">
+        <div class="section-heading text-center">
+          <h4 class="cmn-font">Enterprise-Grade Security and Privacy</h4>
+          <p>We prioritize security and privacy for your company. Ensure safe connectivity with your databases <br/>and have privacy controls over data.</p>
+        </div>
+        <div class="ai-application-content">
+          <div class="row">
+            <div class="col-lg-6 col-md-12 col-sm-12">
+              <div class="ai-cards1">
+                <div class="ai-cards-img">
+                  <img src="{% static 'instagen/assets/images/ai-card1.png' %} " alt="img" class="">
+                </div>
+                <div class="text-light text-start">
+                  <h5 class="ai-card-heading">No Code Required</h5>
+                  <p class="ai-card-description mb-0">
+                    Utilize GenAI's no-code platform to craft and deploy bespoke AI assistants, optimizing your enterprise's efficiency. Access tutorials for guidance.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6 col-md-12 col-sm-12">
+              <div class="ai-cards1">
+                <div class="ai-cards-img">
+                  <img src="{% static 'instagen/assets/images/ai-card2.png' %} " alt="img" class="">
+                </div>
+                <div class="text-light text-start">
+                  <h5 class="ai-card-heading">One Click Deploy</h5>
+                  <p class="ai-card-description mb-0">Utilize Stealth-ai's protected cloud to deploy AI Chatbots, enabling accessibility across Twilio, Whatsapp, Slack, Messenger, Webchat, and Teams.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6 col-md-12 col-sm-12">
+              <div class="ai-cards1">
+                <div class="ai-cards-img">
+                  <img src="{% static 'instagen/assets/images/ai-card3.png' %} " alt="img" class="">
+                </div>
+                <div class="text-light text-start">
+                  <h5 class="ai-card-heading">Ready to use Templates</h5>
+                  <p class="ai-card-description mb-0">Utilize practical templates for real scenarios, crafting AI in minutes.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6 col-md-12 col-sm-12">
+              <div class="ai-cards1">
+                <div class="ai-cards-img">
+                  <img src="{% static 'instagen/assets/images/ai-card4.png' %} " alt="img" class="">
+                </div>
+                <div class="text-light text-start">
+                  <h5 class="ai-card-heading">Full Stack Support</h5>
+                  <p class="ai-card-description mb-0">Leverage the expertise of former Google Gen AI leaders for deploying AI applications with years of experience.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6 col-md-12 col-sm-12">
+              <div class="ai-cards1">
+                <div class="ai-cards-img">
+                  <img src="{% static 'instagen/assets/images/ai-card5.png' %} " alt="img" class="">
+                </div>
+                <div class="text-light text-start">
+                  <h5 class="ai-card-heading">Use multiple AI Models</h5>
+                  <p class="ai-card-description mb-0">
+                    Select the appropriate model for each step in your workflow, seamlessly toggling between dall-e-3, GPT-4,  tts-1, Mistral, and private models within a unified application.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6 col-md-12 col-sm-12">
+              <div class="ai-cards1">
+                <div class="ai-cards-img">
+                  <img src="{% static 'instagen/assets/images/ai-card6.png' %} " alt="img" class="">
+                </div>
+                <div class="text-light text-start">
+                  <h5 class="ai-card-heading">Integrate with other Apps</h5>
+                  <p class="ai-card-description mb-0">Link up with Slack, Google, Calendly, Twilio, and numerous other services effortlessly.</p>
+                </div>
+              </div>
+            </div>
+  
+          </div>
+        </div>
+      </div>
+    </div>
+    
+  </section>
+  <!-- enterprise-sec-start -->
+  <!-- foundation-sec-start -->
+  <section class="foundation-sec">
+    <div class="foundation-shade"></div>
+    <div class="container">
+      <div class="foundation-content">
+        <div class="row">
+          <div class="col-lg-6 col-md-6 col-sm-12">
+            <div class="foundation-heading">
+            <h4 class="cmn-font">Access to Latest Gen AI modals. We Support every foundation modal.</h4></div>
+          </div>
+          <div class="col-lg-6 col-md-6 col-sm-12">
+            <div class="foundation-img">
+              <ul>
+                <li><img src="{% static 'instagen/assets/images/foundation-1.png' %} "></li>
+                <li><img src="{% static 'instagen/assets/images/foundation-2.png' %} "></li>
+                <li><img src="{% static 'instagen/assets/images/foundation-3.png' %} "></li>
+                <li><img src="{% static 'instagen/assets/images/foundation-4.png' %} "></li>
+                <li><img src="{% static 'instagen/assets/images/foundation-5.png' %} "></li>
+                <li><img src="{% static 'instagen/assets/images/foundation-6.png' %} "></li>
+                <li><img src="{% static 'instagen/assets/images/foundation-7.png' %} "></li>
+                <li><img src="{% static 'instagen/assets/images/foundation-8.png' %} "></li>
+              </ul>
+            </div>
+          </div> 
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- foundation-sec-end -->
+  <!-- connect_data-sec-start -->
+  <section class="connect-data-sec">
+    <div class="container">
+      <div class="section-heading text-center">
+        <h4 class="cmn-font">Connect with your Data</h4>
+        <p>Seamlessly Order, Return, Customer issue internal data, connect to your data with our interface with data storage<br/>
+           such as AWS S3, Google, Drive, One Drive,   Notion, Airtable Notion and many more.</p>
+      </div>
+      <div class="connect-img">
+<ul>
+  <li><img src="{% static 'instagen/assets/images/connect-1.png' %} "></li>
+  <li><img src="{% static 'instagen/assets/images/connect-2.png' %} "></li>
+  <li><img src="{% static 'instagen/assets/images/connect-3.png' %} "></li>
+  <li><img src="{% static 'instagen/assets/images/connect-4.png' %} "></li>
+  <li><img src="{% static 'instagen/assets/images/connect-5.png' %} "></li>
+  <li><img src="{% static 'instagen/assets/images/connect-6.png' %} "></li>
+  <li><img src="{% static 'instagen/assets/images/connect-7.png' %} "></li>
+  <li><img src="{% static 'instagen/assets/images/connect-8.png' %} "></li>
+  <li><img src="{% static 'instagen/assets/images/connect-9.png' %} "></li>
+</ul>
+      </div>
+    </div>
+  </section>
+  <!-- connect_data-sec-end -->
+  <!-- industry-sec-start -->
+  <section class="industry-sec">
+    <div class="industry-shade"></div>
+    <div class="container">
+      <div class="industry-content">
+        <h4 class="cmn-font mb-4">The Future Of Your Industry Starts Here</h4>
+        <button  class="sign-up-btn  cmn-font" data-bs-toggle="modal" data-bs-target="#contactusmodal">Book A Demo <img src="{% static 'instagen/assets/images/right-arrow.png' %} "
+          class="bounce ms-2" alt="img"> </button>
+      </div>
+    </div>
+  </section>
+  <!-- industry-sec-end -->
+
+
+  <!-- contactus modal -->
+  <!-- Button trigger modal -->
+
+
+<!-- Modal -->
+<div class="modal fade" id="contactusmodal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="contactusmodalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}" style="background-color: rgb(207, 97, 0);">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <div class="modal-content">
+      <section class="contact-sec">
+          <div class="contact-sec-content">
+            <div class="d-flex">
+              <ul class="nav nav-tabs nav-pills register-tabs border-0" role="tablist">
+                <li class="nav-item">
+                  <a class="nav-link active" role="tab" href="#login" data-bs-toggle="tab">Get Early Access</a>
+                </li>         
+              </ul>
+            </div>
+            <div class="tab-content create_post_tabcontent">
+              <div class="tab-pane active tab-spacing ps-0 mt-5" id="login" role="tabpanel">
+                <form method="post">
+                  {% csrf_token %}
+                  <div class="tabs-input">
+                      <img src="{% static 'instagen/assets/images/nameicon.png' %}">
+                      <input type="text" class="form-control" id="nameInput" name="name" placeholder="Name" required>
+                  </div>
+                  <div class="tabs-input">
+                      <img src="{% static 'instagen/assets/images/gradient-email.png' %}">
+                      <input type="email" class="form-control"   id="emailInput" name="email" placeholder="Email" required>
+                  </div>
+                  <div class="tabs-input">
+                      <img src="{% static 'instagen/assets/images/jobicon.png' %}">
+                      <input type="text" class="form-control"  id="jobInput" name="job_title" placeholder="Job Title" required>
+                  </div>
+                  <div class="tabs-input">
+                      <img src="{% static 'instagen/assets/images/companyicon.png' %}">
+                      <input type="text" class="form-control" id="companyInput" name="company_name" placeholder="Company Name" required>
+                  </div>
+                  <div class="my-3 d-flex justify-content-between align-items-center">
+                    <a  href="/" id="goBackBtn" class="sign-up-btn wb arrow cmn-font ps-0">
+                    <img src="{% static 'instagen/assets/images/left-arrow.png' %}"   onclick="hideModal()" class="bounce me-3" alt="img"> Go Back
+                </a>
+                      <button type="button" class="sign-up-btn cmn-font">Submit
+                          <img src="{% static 'instagen/assets/images/right-arrow.png' %}"  class="bounce ms-2" alt="img">
+                      </button>
+                  </div>
+              </form>
+              
+              
+              
+            </div>
+              <div class="tab-pane tab-spacing tab-spacing" id="signup" role="tabpanel">
+                
+              </div>
+             
+            </div>
+    
+    
+    
+          </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

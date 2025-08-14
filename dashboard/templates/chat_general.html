@@ -1,0 +1,121 @@
+{% extends 'components/layouts/default.html' %}
+{% load static %}
+
+{% block content %}
+
+<script defer src="{% static 'assets/js/apexcharts.js' %}"></script>
+<div x-data="sales">
+    <ul class="flex space-x-2 rtl:space-x-reverse" style="display: flex;">
+        <li>
+            <a href="/dashboard/" class="text-2xl text-primary hover:underline">Home</a>
+        </li>
+
+        <li class="text-2xl before:content-['/'] ltr:before:mr-1 rtl:before:ml-1">
+            <span>Chat Interface</span>
+        </li>
+
+        <li class="text-2xl before:content-['/'] ltr:before:mr-1 rtl:before:ml-1">
+            <span>General</span>
+        </li>
+    </ul>
+
+    <div class="pt-5">
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="custom-message-div flex items-center p-3.5 rounded {{ message.tags }}">
+            <span class="ltr:pr-2 rtl:pl-2"><strong class="ltr:mr-1 rtl:ml-1">{{ message}}</strong><span>
+        </div>
+        {% endfor %}
+        <br>
+        {% endif %}
+
+        <form class="border border-[#ebedf2] dark:border-[#191e3a] rounded-md p-5 mb-5 bg-white dark:bg-[#0e1726]" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="pb-4 mb-4 border-b border-white-light dark:border-[#191e3a]">
+                <ul class="flex space-x-2 rtl:space-x-reverse" style="display: flex;">
+
+                    <li class="text-2xl font-semibold ltr:before:mr-1 rtl:before:ml-1">
+                        <span class>Description</span><br>
+                    </li>
+                </ul>
+
+                <ul class="flex space-x-2 rtl:space-x-reverse" style="display: flex;">
+
+                    <li class="text-2xl font-semibold ltr:before:mr-1 rtl:before:ml-1">
+                        <span class="text-sm ml-1">Basic information of your application</span>
+                    </li>
+
+                </ul>
+            </div>
+
+
+            <div class="flex flex-col sm:flex-row">
+                <div class="flex-1 gap-5">
+                    <div>
+                        <label for="interface_name" class="ml-2">Interface Name</label>
+                        <input id="interface_name" name="interface_name" type="text" placeholder="Give a name to your interface"
+                            class="form-input w-full" value="{{chatbot_info.interface_name}}">
+                    </div>
+                    <br>
+
+                    <div>
+                        <label for="description" class="ml-2">Description</label>
+                        <textarea id="description" name="description" placeholder="Describe briefly your Ai application."
+                            class="form-input w-full" cols="3">{{chatbot_info.description}}</textarea>
+                    </div>
+                    <br>
+
+                    <div>
+                        <label for="disclaimer" class="ml-2">Disclaimer Message</label>
+                        <input id="disclaimer" name="disclaimer" type="text" placeholder="This message will be displayed below the input field"
+                            class="form-input w-full" value="{{chatbot_info.disclaimer}}">
+                    </div>
+                     <br>
+                     
+                     {% if logo %}
+                     <img src="/media/{{logo}}">
+                     <a href="{% url 'dashboard:chatbot_info' pk %}?remove_logo=True" class="btn btn-danger btn-sm" style="max-width: 100px;">Remove Logo</a>
+                     {% else %}
+                     <div>
+                        <label for="logo">Chatbot Logo</label>
+                        <input id="logo" name="logo" type="file" accept=".png,.jpg,.jpeg" class="form-input file:py-2 file:px-4 file:border-0 file:font-semibold p-0 file:bg-primary/90 ltr:file:mr-5 rtl:file:ml-5 file:text-white file:hover:bg-primary" />
+                    </div>
+                    {% endif %}
+                    <br>
+
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+
+                </div>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("alpine:init", () => {
+        Alpine.data("sales", () => ({
+
+            showMessage(msg = '', type = 'success') {
+                const toast = window.Swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 3000,
+                });
+                toast.fire({
+                    icon: type,
+                    title: msg,
+                    padding: '10px 20px',
+                });
+            }
+
+        }));
+    });
+</script>
+
+{% endblock %} 

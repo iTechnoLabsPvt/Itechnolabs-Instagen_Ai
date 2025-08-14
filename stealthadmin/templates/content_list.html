@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if content %}Edit Content{% else %}Add Content{% endif %}
+{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdn.quilljs.com/1.3.6/quill.snow.css">
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+{% endblock %}
+
+
+
+{% block main %}
+
+
+<div class="container w-90 card shadow-sm" >
+  <div class="messages">
+    {% for message in messages %}
+    <div  id="alert-message" class="alert alert-{{ message.tags }}">
+        {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+    <div class="d-flex justify-content-between align-items-center">
+
+        <h4 class="card-title mt-3 mb-2">Content List</h4>
+        <a href="/admin/contents/add/" class="btn btn-primary mt-3 mb-2">Add New Content</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Name</th>
+                    <th>Topic</th>
+                    <th>Content</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for content in contents %}
+                <tr>
+                    <td>{{ content.title }}</td>
+                    <td>{{ content.name }}</td>
+                    <td>{{ content.topic.topic  }}</td>
+                    <td>{{ content.content|safe|truncatewords:20 }}</td>
+                    <td>
+                        <a href="/admin/contents/edit/{{ content.id }}/" class="btn btn-outline-primary btn-sm">Edit</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script src="//cdn.ckeditor.com/4.16.2/standard/ckeditor.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    CKEDITOR.replace('content', {
+      height: 300
+    });
+  });
+
+    const displayDuration =3; // seconds
+
+// Function to hide the message
+function hideMessage() {
+    const messageElement = document.getElementById('alert-message');
+    if (messageElement) {
+        messageElement.style.display = 'none';
+    }
+}
+
+// Set a timeout to hide the message after the specified duration
+setTimeout(hideMessage, displayDuration * 1000);
+</script>
+
+{% endblock %}

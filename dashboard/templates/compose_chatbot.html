@@ -1,0 +1,1414 @@
+{% extends 'components/layouts/default.html' %}
+{% load static %}
+
+{% block style %}
+<link rel="stylesheet" type="text/css" href="{% static 'assets/css/dragflow-styles.css' %}" />
+{% endblock %}
+
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/gh/jerosoler/Drawflow/dist/drawflow.min.js"></script>
+
+<div x-data="compose_chatbot">
+
+    <ul class="flex space-x-2 rtl:space-x-reverse mb-2" style="display: flex;">
+        <li class="text-2xl font-semibold ltr:before:mr-1 rtl:before:ml-1">
+            <input autocomplete="off"  maxlength="50" id="chatbot_name" type="text" class="form-input m-0" placeholder="Chatbot Name" value="{{ chatbot_name }}">
+        </li>
+        <div class="flex" style="margin-left: auto;">
+            <button @click="export_chatbot()" type="button" class="text-xs btn btn-primary btn-sm" >Save Chatbot</button>
+            <button @click="publish_chatbot()" type="button" class="text-xs mx-3 btn btn-success btn-sm">Publish Chatbot</button>
+            <a href="{{chatbot_test_url}}" target="_blank" type="button" class="text-xs btn btn-secondary btn-sm" >Run</a>
+        </div>
+        </ul>
+
+    <div>
+
+    <div id="drawflow" ondrop="drop(event)" ondragover="allowDrop(event)" class_temp="[$store.app.theme == 'light' ? 'light-grid' : 'dark-grid']">
+    </div>
+
+</div>
+
+<script>
+
+    function showMessage(msg = '', type = 'success') {
+        const toast = window.Swal.mixin({
+            toast: true,
+            position: 'top',
+            showConfirmButton: false,
+            timer: 3000,
+        });
+        toast.fire({
+            icon: type,
+            title: msg,
+            padding: '10px 20px',
+        });
+    }
+
+    const api_url = "{% url 'dashboard:api:chatbot_crud' pk %}";
+    let id = document.getElementById("drawflow");
+    const editor = new Drawflow(id);
+    editor.reroute = false;
+    editor.start();
+
+    editor.on('nodeCreated', function(id) {
+    })
+
+    editor.on('nodeRemoved', function(id) {
+
+        const name_to_delete = node_name_map[id];
+        if(node_name_map.hasOwnProperty(id)) {
+            delete node_name_map[id];
+        }
+        if(existing_nodes.includes(name_to_delete)){
+            existing_nodes = existing_nodes.filter(item => item != name_to_delete);
+        }
+
+    })
+
+    const deviceWidth = window.innerWidth;
+    let zoomLevel = 1;
+
+    if (deviceWidth <= 800) {
+        zoomLevel = 0.5;
+    } else if (deviceWidth <= 1500) {
+        zoomLevel = 0.75;
+    } else {
+        zoomLevel = 1;
+    }
+
+    // Set the zoom level in Drawflow
+    editor.zoom = zoomLevel;
+    editor.zoom_refresh();  // Refresh the zoom level
+
+    let elements = document.getElementsByClassName("drag-drawflow");
+    for (let i = 0; i < elements.length; i++) {
+      elements[i].addEventListener("touchend", drop, false);
+      elements[i].addEventListener("touchmove", positionMobile, false);
+      elements[i].addEventListener("touchstart", drag, false);
+    }
+  
+    let mobile_item_selec = "";
+    let mobile_last_move = null;
+    function positionMobile(ev) {
+      mobile_last_move = ev;
+    }
+  
+    function allowDrop(ev) {
+      ev.preventDefault();
+    }
+  
+    function drag(ev) {
+      if (ev.type === "touchstart") {
+        mobile_item_selec = ev.target
+          .closest(".drag-drawflow")
+          .getAttribute("data-node");
+      } else {
+        ev.dataTransfer.setData("node", ev.target.getAttribute("data-node"));
+      }
+    }
+  
+    function drop(ev) {
+      if (ev.type === "touchend") {
+        let parentdrawflow = document
+          .elementFromPoint(
+            mobile_last_move.touches[0].clientX,
+            mobile_last_move.touches[0].clientY
+          )
+          .closest("#drawflow");
+        if (parentdrawflow != null) {
+          addNodeToDrawFlow(
+            mobile_item_selec,
+            mobile_last_move.touches[0].clientX,
+            mobile_last_move.touches[0].clientY
+          );
+        }
+        mobile_item_selec = "";
+      } else {
+        ev.preventDefault();
+        let data = ev.dataTransfer.getData("node");
+        addNodeToDrawFlow(data, ev.clientX, ev.clientY);
+      }
+    }
+
+    const save_chatbot = (nodes_data,show_message=true) => {
+
+        let chatbot_name = document.getElementById('chatbot_name').value;
+
+        const configuration = {
+            chatbot_name: chatbot_name,
+            existing_nodes: existing_nodes,
+            node_name_map: node_name_map,
+            export : editor.export()
+        };
+
+        const data = {
+            configuration : configuration,
+            nodes_data : nodes_data
+        }
+
+        let requestOptions = {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{csrf_token}}',
+            },
+            body: JSON.stringify(data)
+        };
+
+        fetch(api_url, requestOptions)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                else {
+                    if(show_message){
+                        showMessage('Chatbot Saved Successfully.');
+                    }
+
+                }
+            })
+            .catch(error => {
+                console.error('Something Went wrong', error);
+            });
+
+    }
+
+    let existing_nodes = []; // To check existing nodes, so user won't add any duplicate elements
+    let node_name_map = {}; // map to save node id and input name, use full in deleting nodes
+    let nodes_for_free_user = JSON.parse(JSON.stringify("{{nodes_for_free_user|safe}}")); // Node to exclude for free tier user
+  
+    function addNodeToDrawFlow(name, pos_x, pos_y) {
+
+      // condition to allow free user to access features
+      //{% if not have_subscription %}
+      if(!nodes_for_free_user.includes(name)){
+        this.showMessage("You can't use this node with free plan, Please upgrade",'error');
+        return;
+      }
+      //{% endif %}
+
+      if (editor.editor_mode === "fixed") {
+        return false;
+      }
+      pos_x =
+        pos_x *
+          (editor.precanvas.clientWidth /
+            (editor.precanvas.clientWidth * editor.zoom)) -
+        editor.precanvas.getBoundingClientRect().x *
+          (editor.precanvas.clientWidth /
+            (editor.precanvas.clientWidth * editor.zoom));
+      pos_y =
+        pos_y *
+          (editor.precanvas.clientHeight /
+            (editor.precanvas.clientHeight * editor.zoom)) -
+        editor.precanvas.getBoundingClientRect().y *
+          (editor.precanvas.clientHeight /
+            (editor.precanvas.clientHeight * editor.zoom));
+
+      switch (name) {
+
+        case "input":
+          let input = `
+            <div>
+                <div style="width: 250px;">
+                    <div class="panel h-full p-2">
+                        <div class="flex items-center dark:text-white-light mb-2">
+                            <h5 class="font-bold text-lg">Input</h5>
+                            <span class="badge badge-outline-danger" style="margin-left:auto;float:right;">input</span>
+                        </div>
+                        <div class="space-y-4" onmouseover="this.style.cursor='pointer';">
+                            <form method="post" action="">
+                                <input autocomplete="off" id="input" type="text" class="form-input m-0" placeholder="User Query" name="input" readonly>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+           
+            if (!existing_nodes.includes(name)) {
+                existing_nodes.push(name);
+                let node_id = editor.addNode("input",0,1,pos_x, pos_y,"input",{}, input );
+                node_name_map[node_id] = name;
+            }
+
+            break;
+  
+        case "output":
+            let output = `
+            <div>
+                <div style="width: 250px;">
+                    <div class="panel h-full p-2">
+                        <div class="flex items-center dark:text-white-light mb-2">
+                            <h5 class="font-bold text-lg">Output</h5>
+                            <span class="badge badge-outline-danger" style="margin-left:auto;float:right;">output</span>
+                        </div>
+                        <div class="space-y-4" onmouseover="this.style.cursor='pointer';">
+                            <form method="post" action="">
+                                <input autocomplete="off" id="output" type="text" class="form-input m-0" placeholder="Chatbot Output" readonly name="output">
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        
+            if (!existing_nodes.includes(name)) {
+                existing_nodes.push(name);
+                let node_id = editor.addNode("output",1,0,pos_x, pos_y,"output",{}, output );
+                node_name_map[node_id] = name;
+            }
+
+            break;
+
+        case "zendesk":
+            let zendesk = `
+            <div>
+                <div style="width: 400px;">
+                    <div class="panel h-full p-2">
+                        <div class="flex items-center dark:text-white-light mb-2">
+                            <h5 class="font-bold text-lg">Zendesk</h5>
+                            <span class="badge badge-outline-danger" style="margin-left:auto;float:right;">zendesk</span>
+                        </div>
+                        <hr><br>
+                        <div class="space-y-4" onmouseover="this.style.cursor='pointer';">
+                            <form method="post" action="" id="zandesk_details_form">
+
+                                <div>
+                                    <label for="prompt" class="dark:text-white-light">Subdomain</label>
+                                    <input class="form-input" name="url" type="text" x-bind:readonly="freezeZandeskNode" :class="{ 'bg-dark-light' : freezeZandeskNode }" x-model="zandesk_details.subdomain" placeholder="Zendesk Account Subdomain">
+                                </div><br>
+
+                                <div>
+                                    <label for="prompt" class="dark:text-white-light">Email</label>
+                                    <input class="form-input" name="email" type="email" x-bind:readonly="freezeZandeskNode" :class="{ 'bg-dark-light' : freezeZandeskNode }" x-model="zandesk_details.email" placeholder="Zendesk Account Email">
+                                </div><br>
+
+                                <div class="relative" x-data="{ show_password: false }">
+                                    <label for="prompt" class="dark:text-white-light">API Token</label>
+                                    <input :type="show_password ? 'password' : 'text'" class="form-input" name="api_token" x-bind:readonly="freezeZandeskNode" :class="{ 'bg-dark-light' : freezeZandeskNode }" type="text" x-model="zandesk_details.api_token" placeholder="Zendesk Account API Token">
+                                    <div class="absolute inset-y-0 mb-2 right-0 flex items-center text-sm" style="padding-right:2rem;padding-top:2rem;">
+                                        <svg class="h-4 text-dark dark:text-white-light dark:bg-[#0e1726] block bg-white" fill="none"
+                                            @click="show_password = !show_password"
+                                            :class="{'hidden': !show_password, 'block':show_password }"
+                                            xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                                            <path fill="currentColor"
+                                                d="M572.52 241.4C518.29 135.59 410.93 64 288 64S57.68 135.64 3.48 241.41a32.35 32.35 0 0 0 0 29.19C57.71 376.41 165.07 448 288 448s230.32-71.64 284.52-177.41a32.35 32.35 0 0 0 0-29.19zM288 400a144 144 0 1 1 144-144 143.93 143.93 0 0 1-144 144zm0-240a95.31 95.31 0 0 0-25.31 3.79 47.85 47.85 0 0 1-66.9 66.9A95.78 95.78 0 1 0 288 160z">
+                                            </path>
+                                        </svg>
+                                        <svg class="h-4 text-dark dark:text-white-light dark:bg-[#0e1726] hidden bg-white" fill="none"
+                                            @click="show_password = !show_password"
+                                            :class="{'block': !show_password, 'hidden':show_password }"
+                                            xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512">
+                                            <path fill="currentColor"
+                                                d="M320 400c-75.85 0-137.25-58.71-142.9-133.11L72.2 185.82c-13.79 17.3-26.48 35.59-36.72 55.59a32.35 32.35 0 0 0 0 29.19C89.71 376.41 197.07 448 320 448c26.91 0 52.87-4 77.89-10.46L346 397.39a144.13 144.13 0 0 1-26 2.61zm313.82 58.1l-110.55-85.44a331.25 331.25 0 0 0 81.25-102.07 32.35 32.35 0 0 0 0-29.19C550.29 135.59 442.93 64 320 64a308.15 308.15 0 0 0-147.32 37.7L45.46 3.37A16 16 0 0 0 23 6.18L3.37 31.45A16 16 0 0 0 6.18 53.9l588.36 454.73a16 16 0 0 0 22.46-2.81l19.64-25.27a16 16 0 0 0-2.82-22.45zm-183.72-142l-39.3-30.38A94.75 94.75 0 0 0 416 256a94.76 94.76 0 0 0-121.31-92.21A47.65 47.65 0 0 1 304 192a46.64 46.64 0 0 1-1.54 10l-73.61-56.89A142.31 142.31 0 0 1 320 112a143.92 143.92 0 0 1 144 144c0 21.63-5.29 41.79-13.9 60.11z">
+                                            </path>
+                                        </svg>
+                                    </div>
+                                </div><br>
+
+                                <button x-show="!freezeZandeskNode" type="button" class="btn btn-outline-success py-1 w-full x-5" @click="testZandesk()">Check Credentials</button>
+                                <button x-show="freezeZandeskNode" type="button" class="btn btn-outline-danger py-1 w-full x-5" @click="resetZandesk()">Reset</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        
+            if (!existing_nodes.includes(name)) {
+                existing_nodes.push(name);
+                let node_id = editor.addNode("zendesk",1,1,pos_x, pos_y,"zendesk",{}, zendesk );
+                node_name_map[node_id] = name;
+            }
+
+        break;
+
+        case "openai_llm":
+            let openai_llm = `
+            <div>
+                <div style="width: 400px;">
+                    <div class="panel h-full p-2">
+                        <div class="flex items-center dark:text-white-light mb-2">
+                            <h5 class="font-bold text-lg">OpenAI</h5>
+                            <span class="badge badge-outline-danger" style="margin-left:auto;float:right;">openai-llm</span>
+                        </div>
+                        <div class="space-y-4" onmouseover="this.style.cursor='pointer';">
+                            <form method="post" action="" x-data="{ show_settings: false }">
+                                <select name="property_type" class="form-select" x-model="openai_llm_details.model">
+                                    <option value="">Select OpenAI LLM Model</option>
+                                    {% for model in open_ai_models %}
+                                    <option value="{{model.api_name}}" class="truncate">{{model.name|truncatechars:40}}</option>
+                                    {% endfor %}
+                                </select>
+                                <br><br>
+                                <div>
+                                    <label for="instructions" class="dark:text-white-light">Instructions</label>
+                                    <textarea rows="3" class="form-input" name="instructions" x-model="openai_llm_details.instructions" placeholder="Tell the AI how you’d like it to respond. You can include personality, tone, instructions, and more."></textarea>
+                                </div>
+                                <br>
+                                <div>
+                                    <label for="prompt" class="dark:text-white-light">Prompt</label>
+                                    <textarea rows="6" id="openai_prompt" class="form-input" name="prompt" rows="3" x-model="openai_llm_details.prompt" placeholder="The data sent in each message. Add data from other nodes by enclosing in curly braces.\neg : \n{input} : this is user input \n{google-search} : this is google search result for user input"></textarea>
+                                </div>
+                                <br>
+
+                                <div class="flex justify-end">
+                                    <button type="button" class="text-dark hover:underline dark:text-white-light" @click="show_settings = !show_settings">Advance Settings</button>
+                                </div>
+
+                                <template x-if="show_settings">
+                                    <div>
+                                        <hr><br>
+                                        <div class="flex my-2">
+                                            <input type="text" value="Include Self Reflection ?" class="form-input ltr:rounded-r-none rtl:rounded-l-none" disabled/>
+                                            <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                                <label class="w-7 h-4 relative cursor-pointer mb-0">
+                                                    <input type="checkbox" class="peer absolute w-full h-full opacity-0 z-10 focus:ring-0 focus:outline-none cursor-pointer" x-model="openai_llm_details.self_reflection" />
+                                                    <span class="rounded-full border border-[#adb5bd] bg-white peer-checked:bg-primary peer-checked:border-primary dark:bg-dark block h-full before:absolute ltr:before:left-0.5 rtl:before:right-0.5 ltr:peer-checked:before:left-3.5 rtl:peer-checked:before:right-3.5 peer-checked:before:bg-white before:bg-[#adb5bd] dark:before:bg-white-dark before:bottom-[2px] before:w-3 before:h-3 before:rounded-full before:transition-all before:duration-300"></span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <br>
+
+                                        <div>
+                                            <span class="text font-bold dark:text-white-light">Temperature : </span><span class="text dark:text-white-light" x-text="(openai_llm_details.temperature/100).toFixed(1)"></span>
+                                            <input type="range" class="w-full py-2.5" min="0" max="100" x-model="openai_llm_details.temperature">
+                                        </div>
+
+                                        <div>
+                                            <div class="flex">
+                                                <div class="bg-[#eee] flex justify-center items-center ltr:rounded-l-md rtl:rounded-r-md px-3 font-semibold border ltr:border-r-0 rtl:border-l-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b] whitespace-nowrap dark:text-white-light">Max Tokens</div>
+                                                <input type="number" min="1024" placeholder="Leave empty for infinity max token size" x-model="openai_llm_details.max_token" class="form-input ltr:rounded-l-none rtl:rounded-r-none">
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </template>
+
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        
+            if (!existing_nodes.includes(name)) {
+                existing_nodes.push(name);
+                let node_id = editor.addNode("openai_llm",1,1,pos_x, pos_y,"openai_llm",{}, openai_llm );
+                node_name_map[node_id] = name;
+
+            }
+
+        break;
+
+        case "openai_ft_llm":
+            let openai_ft_llm = `
+            <div>
+                <div style="width: 400px;">
+                    <div class="panel h-full p-2">
+                        <div class="flex items-center dark:text-white-light mb-2">
+                            <h5 class="font-bold text-lg">FineTuned OpenAI</h5>
+                            <span class="badge badge-outline-danger" style="margin-left:auto;float:right;">openai-ft-llm</span>
+                        </div>
+                        <div class="space-y-4" onmouseover="this.style.cursor='pointer';">
+                            <form method="post" action="" x-data="{ show_settings: false }">
+                                <select name="property_type" class="form-select" x-model="openai_ft_llm_details.model">
+                                    <option value="">Select OpenAI FineTuned LLM Model</option>
+                                    {% for model in open_ai_ft_models %}
+                                    <option value="{{model.finetuned_model_api_name}}">{{model.model_name|truncatechars:40}}</option>
+                                    {% endfor %}
+                                </select>
+                                <br><br>
+                                <div>
+                                    <label for="instructions" class="dark:text-white-light">Instructions</label>
+                                    <textarea rows="3" class="form-input" name="instructions" x-model="openai_ft_llm_details.instructions" placeholder="Tell the AI how you’d like it to respond. You can include personality, tone, instructions, and more."></textarea>
+                                </div>
+                                <br>
+                                <div>
+                                    <label for="prompt" class="dark:text-white-light">Prompt</label>
+                                    <textarea rows="6" id="openai_ft_prompt" class="form-input" name="prompt" rows="3" x-model="openai_ft_llm_details.prompt" placeholder="The data sent in each message. Add data from other nodes by enclosing in curly braces.\neg : \n{input} : this is user input \n{google-search} : this is google search result for user input"></textarea>
+                                </div>
+                                <br>
+
+                                <div class="flex justify-end">
+                                    <button type="button" class="text-dark hover:underline dark:text-white-light" @click="show_settings = !show_settings">Advance Settings</button>
+                                </div>
+
+                                <template x-if="show_settings">
+                                    <div>
+                                        <hr><br>
+                                        <div class="flex my-2">
+                                            <input type="text" value="Include Self Reflection ?" class="form-input ltr:rounded-r-none rtl:rounded-l-none" disabled/>
+                                            <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                                <label class="w-7 h-4 relative cursor-pointer mb-0">
+                                                    <input type="checkbox" class="peer absolute w-full h-full opacity-0 z-10 focus:ring-0 focus:outline-none cursor-pointer" x-model="openai_ft_llm_details.self_reflection" />
+                                                    <span class="rounded-full border border-[#adb5bd] bg-white peer-checked:bg-primary peer-checked:border-primary dark:bg-dark block h-full before:absolute ltr:before:left-0.5 rtl:before:right-0.5 ltr:peer-checked:before:left-3.5 rtl:peer-checked:before:right-3.5 peer-checked:before:bg-white before:bg-[#adb5bd] dark:before:bg-white-dark before:bottom-[2px] before:w-3 before:h-3 before:rounded-full before:transition-all before:duration-300"></span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <br>
+
+                                        <div>
+                                            <span class="text font-bold dark:text-white-light">Temperature : </span><span class="text dark:text-white-light" x-text="(openai_ft_llm_details.temperature/100).toFixed(1)"></span>
+                                            <input type="range" class="w-full py-2.5" min="0" max="100" x-model="openai_ft_llm_details.temperature">
+                                        </div>
+
+                                        <div>
+                                            <div class="flex">
+                                                <div class="bg-[#eee] flex justify-center items-center ltr:rounded-l-md rtl:rounded-r-md px-3 font-semibold border ltr:border-r-0 rtl:border-l-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b] whitespace-nowrap dark:text-white-light">Max Tokens</div>
+                                                <input type="number" min="1024" placeholder="Leave empty for infinity max token size" x-model="openai_ft_llm_details.max_token" class="form-input ltr:rounded-l-none rtl:rounded-r-none">
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </template>
+
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        
+            if (!existing_nodes.includes(name)) {
+                existing_nodes.push(name);
+                let node_id = editor.addNode("openai_ft_llm",1,1,pos_x, pos_y,"openai_ft_llm",{}, openai_ft_llm );
+                node_name_map[node_id] = name;
+
+            }
+
+        break;
+
+        case "mistral_llm":
+            let mistral_llm = `
+            <div>
+                <div style="width: 400px;">
+                    <div class="panel h-full p-2">
+                        <div class="flex items-center dark:text-white-light mb-2">
+                            <h5 class="font-bold text-lg">Mistral</h5>
+                            <span class="badge badge-outline-danger" style="margin-left:auto;float:right;">mistral-llm</span>
+                        </div>
+                        <div class="space-y-4" onmouseover="this.style.cursor='pointer';">
+                            <form method="post" action="" x-data="{ show_settings: false }">
+                                <select id="mistral_model_select" name="property_type" class="form-select" x-model="mistral_llm_details.model">
+                                    <option value="">Select Mistral LLM Model</option>
+                                    {% for model in mistral_models %}
+                                    <option value="{{model.api_name}}">{{model.name|truncatechars:40}}</option>
+                                    {% endfor %}
+                                </select>
+                                <br><br>
+                                <div>
+                                    <label for="instructions" class="dark:text-white-light">Instructions</label>
+                                    <textarea rows="3" id="mistral_instructions" class="form-input" name="instructions" x-model="mistral_llm_details.instructions" placeholder="Tell the AI how you’d like it to respond. You can include personality, tone, instructions, and more."></textarea>
+                                </div>
+                                <br>
+                                <div>
+                                    <label for="prompt" class="dark:text-white-light">Prompt</label>
+                                    <textarea rows="6" class="form-input" name="prompt" rows="3" x-model="mistral_llm_details.prompt" placeholder="The data sent in each message. Add data from other nodes by enclosing in curly braces.\neg : \n{input} : this is user input \n{google-search} : this is google search result for user input"></textarea>
+                                </div>
+                                <br>
+
+                                <div class="flex justify-end">
+                                    <button type="button" class="text-dark hover:underline dark:text-white-light" @click="show_settings = !show_settings">Advance Settings</button>
+                                </div>
+
+                                <template x-if="show_settings">
+                                    <div>
+                                        <hr><br>
+                                        <div class="flex my-2">
+                                            <input type="text" value="Include Self Reflection ?" class="form-input ltr:rounded-r-none rtl:rounded-l-none" disabled/>
+                                            <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                                <label class="w-7 h-4 relative cursor-pointer mb-0">
+                                                    <input type="checkbox" class="peer absolute w-full h-full opacity-0 z-10 focus:ring-0 focus:outline-none cursor-pointer" x-model="mistral_llm_details.self_reflection" />
+                                                    <span class="rounded-full border border-[#adb5bd] bg-white peer-checked:bg-primary peer-checked:border-primary dark:bg-dark block h-full before:absolute ltr:before:left-0.5 rtl:before:right-0.5 ltr:peer-checked:before:left-3.5 rtl:peer-checked:before:right-3.5 peer-checked:before:bg-white before:bg-[#adb5bd] dark:before:bg-white-dark before:bottom-[2px] before:w-3 before:h-3 before:rounded-full before:transition-all before:duration-300"></span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <br>
+
+                                        <div>
+                                            <span class="text font-bold dark:text-white-light">Temperature : </span><span class="text dark:text-white-light" x-text="(mistral_llm_details.temperature/100).toFixed(1)"></span>
+                                            <input type="range" class="w-full py-2.5" min="0" max="100" x-model="mistral_llm_details.temperature">
+                                        </div>
+
+                                        <div>
+                                            <div class="flex">
+                                                <div class="bg-[#eee] flex justify-center items-center ltr:rounded-l-md rtl:rounded-r-md px-3 font-semibold border ltr:border-r-0 rtl:border-l-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b] whitespace-nowrap dark:text-white-light">Max Tokens</div>
+                                                <input type="number" min="1024" placeholder="Leave empty for infinity max token size" x-model="mistral_llm_details.max_token" class="form-input ltr:rounded-l-none rtl:rounded-r-none">
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </template>
+
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        
+            if (!existing_nodes.includes(name)) {
+                existing_nodes.push(name);
+                let node_id = editor.addNode("mistral_llm",1,1,pos_x, pos_y,"mistral_llm",{}, mistral_llm );
+                node_name_map[node_id] = name;
+
+            }
+
+        break;
+
+        case "mistral_ft_llm":
+            let mistral_ft_llm = `
+            <div>
+                <div style="width: 400px;">
+                    <div class="panel h-full p-2">
+                        <div class="flex items-center dark:text-white-light mb-2">
+                            <h5 class="font-bold text-lg">FineTuned Mistral</h5>
+                            <span class="badge badge-outline-danger" style="margin-left:auto;float:right;">mistral-ft-llm</span>
+                        </div>
+                        <div class="space-y-4" onmouseover="this.style.cursor='pointer';">
+                            <form method="post" action="" x-data="{ show_settings: false }">
+                                <select name="property_type" class="form-select" x-model="mistral_ft_llm_details.model">
+                                    <option value="">Select Mistral FineTuned LLM Model</option>
+                                    {% for model in mistral_ai_ft_models %}
+                                    <option value="{{model.finetuned_model_api_name}}">{{model.model_name|truncatechars:40}}</option>
+                                    {% endfor %}
+                                </select>
+                                <br><br>
+                                <div>
+                                    <label for="instructions" class="dark:text-white-light">Instructions</label>
+                                    <textarea rows="3" class="form-input" name="instructions" x-model="mistral_ft_llm_details.instructions" placeholder="Tell the AI how you’d like it to respond. You can include personality, tone, instructions, and more."></textarea>
+                                </div>
+                                <br>
+                                <div>
+                                    <label for="prompt" class="dark:text-white-light">Prompt</label>
+                                    <textarea rows="6" id="mistral_prompt" class="form-input" name="prompt" rows="3" x-model="mistral_ft_llm_details.prompt" placeholder="The data sent in each message. Add data from other nodes by enclosing in curly braces.\neg : \n{input} : this is user input \n{google-search} : this is google search result for user input"></textarea>
+                                </div>
+                                <br>
+
+                                <div class="flex justify-end">
+                                    <button type="button" class="text-dark hover:underline dark:text-white-light" @click="show_settings = !show_settings">Advance Settings</button>
+                                </div>
+
+                                <template x-if="show_settings">
+                                    <div>
+                                        <hr><br>
+                                        <div class="flex my-2">
+                                            <input type="text" value="Include Self Reflection ?" class="form-input ltr:rounded-r-none rtl:rounded-l-none" disabled/>
+                                            <div class="bg-[#eee] flex justify-center items-center ltr:rounded-r-md rtl:rounded-l-md px-3 font-semibold border ltr:border-l-0 rtl:border-r-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b]">
+                                                <label class="w-7 h-4 relative cursor-pointer mb-0">
+                                                    <input type="checkbox" class="peer absolute w-full h-full opacity-0 z-10 focus:ring-0 focus:outline-none cursor-pointer" x-model="mistral_ft_llm_details.self_reflection" />
+                                                    <span class="rounded-full border border-[#adb5bd] bg-white peer-checked:bg-primary peer-checked:border-primary dark:bg-dark block h-full before:absolute ltr:before:left-0.5 rtl:before:right-0.5 ltr:peer-checked:before:left-3.5 rtl:peer-checked:before:right-3.5 peer-checked:before:bg-white before:bg-[#adb5bd] dark:before:bg-white-dark before:bottom-[2px] before:w-3 before:h-3 before:rounded-full before:transition-all before:duration-300"></span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <br>
+
+                                        <div>
+                                            <span class="text font-bold dark:text-white-light">Temperature : </span><span class="text dark:text-white-light" x-text="(mistral_ft_llm_details.temperature/100).toFixed(1)"></span>
+                                            <input type="range" class="w-full py-2.5" min="0" max="100" x-model="mistral_ft_llm_details.temperature">
+                                        </div>
+
+                                        <div>
+                                            <div class="flex">
+                                                <div class="bg-[#eee] flex justify-center items-center ltr:rounded-l-md rtl:rounded-r-md px-3 font-semibold border ltr:border-r-0 rtl:border-l-0 border-[#e0e6ed] dark:border-[#17263c] dark:bg-[#1b2e4b] whitespace-nowrap dark:text-white-light">Max Tokens</div>
+                                                <input type="number" min="1024" placeholder="Leave empty for infinity max token size" x-model="mistral_ft_llm_details.max_token" class="form-input ltr:rounded-l-none rtl:rounded-r-none">
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </template>
+
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        
+            if (!existing_nodes.includes(name)) {
+                existing_nodes.push(name);
+                let node_id = editor.addNode("mistral_ft_llm",1,1,pos_x, pos_y,"mistral_ft_llm",{}, mistral_ft_llm );
+                node_name_map[node_id] = name;
+
+            }
+
+        break;
+
+        case "document":
+            let document = `
+            <div>
+                <div style="width: 300px;">
+                    <div class="panel h-full p-2">
+                        <div class="flex items-center dark:text-white-light mb-2">
+                            <h5 class="font-bold text-lg">Documents</h5>
+                            <span class="badge badge-outline-danger" style="margin-left:auto;float:right;">document</span>
+                        </div>
+                        <div class="space-y-4" onmouseover="this.style.cursor='pointer';">
+                            <form method="post" id="uploadForm" enctype="multipart/form-data">
+                                <div class="my-4">
+                                    <input autocomplete="off" x-show="!freezeFileuploadNode" id="uploadDocFiles" type="file" name="email_attachments" class="form-input file:py-2 file:px-4 file:border-0 file:font-semibold p-0 file:bg-primary/90 ltr:file:mr-5 rtl:file:ml-5 file:text-white file:hover:bg-primary" multiple="multiple" accept=".pdf, .txt, .doc, .docx">
+                                </div>
+
+                                <div class="ml-2 text-xs text-gray-500 dark:text-white-500" x-show="uploadedFiles.length == 0">Add atleast one document to pulish the chatbot</div>
+
+                                <div x-show="uploadedFiles.length > 0" class="flex justify-end">
+                                    <button type="button" class="text-dark dark:text-white-light hover:underline" @click="show_docs = !show_docs" x-text="show_docs ? 'Hide Docs' : 'Show Docs'">Show Docs</button>
+                                </div>
+
+                                <template x-show="freezeFileuploadNode" x-for="file in uploadedFiles">
+                                    <p class="text-dark/70 dark:text-white-light" x-show="show_docs" x-text="'- ' + file"></p>
+                                </template>
+
+                                <button type="button" x-show="!freezeFileuploadNode" class="mt-2 btn btn-outline-success py-1 w-full x-5" @click="uploadFiles()">Upload</button>
+                                <button type="button" x-show="freezeFileuploadNode && show_docs" class="mt-2 btn btn-outline-danger py-1 w-full x-5" @click="removeFiles()">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        
+            if (!existing_nodes.includes(name)) {
+                existing_nodes.push(name);
+                let node_id = editor.addNode("document",1,1,pos_x, pos_y,"document",{}, document );
+                node_name_map[node_id] = name;
+
+            }
+
+        break;
+
+        case "url":
+            let url = `
+            <div>
+            <div style="width: 400px;">
+                <div class="panel h-full p-2">
+                    <div class="flex items-center dark:text-white-light mb-2">
+                        <h5 class="font-bold text-lg">Urls</h5>
+                        <span class="badge badge-outline-danger" style="margin-left:auto;float:right;">url</span>
+                    </div>
+                    <div class="space-y-4" onmouseover="this.style.cursor='pointer';">
+                        <form id="addUrlForm">
+
+                            <div class="flex mb-4">
+                                <input id="url_to_scrap" type="text" x-model="urlToScrap" placeholder="https://en.wikipedia.org/wiki/Large_language_model" class="form-input ltr:rounded-r-none rtl:rounded-l-none">
+                                <button type="button" @click="addUrl()" class="btn btn-success ltr:rounded-l-none rtl:rounded-r-none">Add</button>
+                            </div>
+
+                            <div class="ml-2 text-xs text-gray-500 dark:text-white-500" x-show="scrappedUrls.length == 0">Add atleast one url to pulish the chatbot</div>
+
+                            <div x-show="scrappedUrls.length > 0" class="flex justify-end">
+                                <button type="button" class="text-dark dark:text-white-light hover:underline" @click="show_urls = !show_urls" x-text="show_urls ? 'Hide Urls' : 'Show Urls'">Show Urls</button>
+                            </div>
+
+                            <template x-for="(url,index) in scrappedUrls">
+                                <div class="flex justify-between items-center mx-3 mb-2" x-show="show_urls">
+                                    <p class="truncate text-ellipsis text-dark/70 dark:text-white-light" x-text="url"></p>
+                                    <button class="ml-auto mb-4 mr-2" type="button" x-tooltip="Delete" @click="removeUrl(index)">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 m-auto">
+                                            <path d="M20.5001 6H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                            <path d="M18.8334 8.5L18.3735 15.3991C18.1965 18.054 18.108 19.3815 17.243 20.1907C16.378 21 15.0476 21 12.3868 21H11.6134C8.9526 21 7.6222 21 6.75719 20.1907C5.89218 19.3815 5.80368 18.054 5.62669 15.3991L5.16675 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                            <path opacity="0.5" d="M9.5 11L10 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                            <path opacity="0.5" d="M14.5 11L14 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                            <path opacity="0.5" d="M6.5 6C6.55588 6 6.58382 6 6.60915 5.99936C7.43259 5.97849 8.15902 5.45491 8.43922 4.68032C8.44784 4.65649 8.45667 4.62999 8.47434 4.57697L8.57143 4.28571C8.65431 4.03708 8.69575 3.91276 8.75071 3.8072C8.97001 3.38607 9.37574 3.09364 9.84461 3.01877C9.96213 3 10.0932 3 10.3553 3H13.6447C13.9068 3 14.0379 3 14.1554 3.01877C14.6243 3.09364 15.03 3.38607 15.2493 3.8072C15.3043 3.91276 15.3457 4.03708 15.4286 4.28571L15.5257 4.57697C15.5433 4.62992 15.5522 4.65651 15.5608 4.68032C15.841 5.45491 16.5674 5.97849 17.3909 5.99936C17.4162 6 17.4441 6 17.5 6" stroke="currentColor" stroke-width="1.5"></path>
+                                        </svg>
+                                    </button>
+                                    </div>
+                            </template>
+                            <button type="button" x-show="!freezeScrappedNode && scrappedUrls.length > 0" class="mt-4 btn btn-primary py-1 w-full x-5" @click="startScrappingUrls()">Start Scrapping</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+
+        if (!existing_nodes.includes(name)) {
+                existing_nodes.push(name);
+                let node_id = editor.addNode("url",1,1,pos_x, pos_y,"url",{}, url);
+                node_name_map[node_id] = name;
+
+            }
+
+        break;
+
+        case "google_search":
+            let google_search = `
+            <div>
+            <div style="width: 400px;">
+                <div class="panel h-full p-2">
+                    <div class="flex items-center dark:text-white-light mb-2">
+                        <h5 class="font-bold text-lg">Google Search</h5>
+                        <span class="badge badge-outline-danger" style="margin-left:auto;float:right;">google-search</span>
+                    </div>
+                    <div class="space-y-4" onmouseover="this.style.cursor='pointer';">
+                        <form id="addUrlForm">
+                            <input x-model="serp_api_details.no_of_results" min="0" max="10" id="serp_api" type="number" class="form-input mb-2" placeholder="No of search results" name="serp_api">
+                            <div class="ml-2 text-xs text-gray-500 dark:text-white-500">You can filter the reslt range from 1 to 10</div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+
+        if (!existing_nodes.includes(name)) {
+                existing_nodes.push(name);
+                let node_id = editor.addNode("google_search",1,1,pos_x, pos_y,"google_search",{}, google_search);
+                node_name_map[node_id] = name;
+
+            }
+
+        break;
+
+        case "mysql":
+            let mysql = `
+            <div>
+                <div style="width: 300px;" id="end">
+                    <div class="panel h-full p-2">
+                        <div class="flex items-center dark:text-white-light mb-2">
+                            <h5 class="font-bold text-lg">MySQL Database</h5>
+                            <span class="badge badge-outline-danger" style="margin-left:auto;float:right;">mysql-db</span>
+                        </div>
+                        <div class="space-y-4" onmouseover="this.style.cursor='pointer';">
+                            <form method="post" action="">
+                                <input autocomplete="off" x-model="db_details.db_name" x-bind:readonly="freezeDbNode" id="db_name" type="text" :class="{ 'bg-dark-light' : freezeDbNode }" class="form-input mb-2" placeholder="DB Name" name="db_name">
+                                <input autocomplete="off" x-model="db_details.db_username" x-bind:readonly="freezeDbNode" id="db_username" type="text" :class="{ 'bg-dark-light' : freezeDbNode }" class="form-input mb-2" placeholder="DB Username" name="db_username">
+                                <div class="relative" x-data="{ show_password: true }">
+                                    <input :type="show_password ? 'password' : 'text'" autocomplete="off" x-model="db_details.db_password" x-bind:readonly="freezeDbNode" id="db_password" type="password" :class="{ 'bg-dark-light' : freezeDbNode }" class="form-input mb-2" placeholder="DB Password" name="db_password">
+                                    <div class="absolute inset-y-0 mb-2 right-0 flex items-center text-sm" style="padding-right:1.5rem;">
+                                        <svg class="h-4 text-dark dark:text-white-light dark:bg-[#0e1726] block bg-white" fill="none"
+                                            @click="show_password = !show_password"
+                                            :class="{'hidden': !show_password, 'block':show_password }"
+                                            xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                                            <path fill="currentColor"
+                                                d="M572.52 241.4C518.29 135.59 410.93 64 288 64S57.68 135.64 3.48 241.41a32.35 32.35 0 0 0 0 29.19C57.71 376.41 165.07 448 288 448s230.32-71.64 284.52-177.41a32.35 32.35 0 0 0 0-29.19zM288 400a144 144 0 1 1 144-144 143.93 143.93 0 0 1-144 144zm0-240a95.31 95.31 0 0 0-25.31 3.79 47.85 47.85 0 0 1-66.9 66.9A95.78 95.78 0 1 0 288 160z">
+                                            </path>
+                                        </svg>
+                                        <svg class="h-4 text-dark dark:text-white-light dark:bg-[#0e1726] hidden bg-white" fill="none"
+                                            @click="show_password = !show_password"
+                                            :class="{'block': !show_password, 'hidden':show_password }"
+                                            xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512">
+                                            <path fill="currentColor"
+                                                d="M320 400c-75.85 0-137.25-58.71-142.9-133.11L72.2 185.82c-13.79 17.3-26.48 35.59-36.72 55.59a32.35 32.35 0 0 0 0 29.19C89.71 376.41 197.07 448 320 448c26.91 0 52.87-4 77.89-10.46L346 397.39a144.13 144.13 0 0 1-26 2.61zm313.82 58.1l-110.55-85.44a331.25 331.25 0 0 0 81.25-102.07 32.35 32.35 0 0 0 0-29.19C550.29 135.59 442.93 64 320 64a308.15 308.15 0 0 0-147.32 37.7L45.46 3.37A16 16 0 0 0 23 6.18L3.37 31.45A16 16 0 0 0 6.18 53.9l588.36 454.73a16 16 0 0 0 22.46-2.81l19.64-25.27a16 16 0 0 0-2.82-22.45zm-183.72-142l-39.3-30.38A94.75 94.75 0 0 0 416 256a94.76 94.76 0 0 0-121.31-92.21A47.65 47.65 0 0 1 304 192a46.64 46.64 0 0 1-1.54 10l-73.61-56.89A142.31 142.31 0 0 1 320 112a143.92 143.92 0 0 1 144 144c0 21.63-5.29 41.79-13.9 60.11z">
+                                            </path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <input autocomplete="off" x-model="db_details.db_host" x-bind:readonly="freezeDbNode" id="db_host" type="text" :class="{ 'bg-dark-light' : freezeDbNode }" class="form-input mb-2" placeholder="DB Host" name="db_host">
+                                <input autocomplete="off" x-model="db_details.db_port" x-bind:readonly="freezeDbNode" id="db_port" type="text" :class="{ 'bg-dark-light' : freezeDbNode }" class="form-input mb-2" placeholder="DB Port" name="db_port">
+                                <button x-show="!freezeDbNode" type="button" class="btn btn-outline-success py-1 w-full x-5" @click="testDb()">Test Connection</button>
+                                <button x-show="freezeDbNode" type="button" class="btn btn-outline-danger py-1 w-full x-5" @click="resetDb()">Reset</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        
+            if (!existing_nodes.includes(name)) {
+                existing_nodes.push(name);
+                let node_id = editor.addNode("mysql",1,1,pos_x, pos_y,"mysql",{}, mysql );
+                node_name_map[node_id] = name;
+
+            }
+
+        break;
+
+        default:
+      }
+    }
+
+    async function loadChatbotConfig() {
+        let nodes_data = null;
+    
+        let requestOptions = {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{csrf_token}}',
+            },
+        };
+    
+        try {
+            const response = await fetch(api_url, requestOptions);
+            
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+    
+            const data = await response.json();
+    
+            let configuration = data.configuration;
+
+            nodes_data = data.nodes_data;
+    
+            existing_nodes = configuration.existing_nodes ? configuration.existing_nodes : [];
+            node_name_map = configuration.node_name_map ? configuration.node_name_map : {};
+            let import_data = configuration.export;
+    
+            if (Object.keys(import_data).length > 0) {
+                editor.import(import_data);
+            }
+        } catch (error) {
+            console.error('Something went wrong:', error);
+        }
+    
+        return nodes_data;
+    }
+    
+    //-------------------- ALPINE --------------------------
+    document.addEventListener("alpine:init", () => {
+        Alpine.data("compose_chatbot", () => ({
+
+            freezeFileuploadNode: false,
+            show_docs: false,
+            uploadedFiles: [],
+            freezeScrappedNode : false,
+            show_urls : false,
+            scrappedUrls: [],
+
+            freezeZandeskNode:false,
+            zandesk_details: {
+                subdomain : null,
+                api_token : null,
+                email : null
+            },
+            
+            freezeDbNode:false,
+            db_details : {
+                db_name : null,
+                db_username : null,
+                db_password : null,
+                db_host : null,
+                db_port : null,
+            },
+
+            serp_api_details:{
+                no_of_results: 1,
+            },
+
+            openai_llm_details : {
+                model : null,
+                instructions : null,
+                prompt : null,
+                self_reflection : false,
+                temperature : 50,
+                max_token : null
+            },
+
+            openai_ft_llm_details : {
+                model : null,
+                instructions : null,
+                prompt : null,
+                self_reflection : false,
+                temperature : 50,
+                max_token : null
+            },
+
+            mistral_ft_llm_details : {
+                model : null,
+                instructions : null,
+                prompt : null,
+                self_reflection : false,
+                temperature : 50,
+                max_token : null
+            },
+
+            mistral_llm_details : {
+                model : null,
+                instructions : null,
+                prompt : null,
+                self_reflection : false,
+                temperature : 50,
+                max_token : null
+            },
+
+            init() {
+                let _this = this;
+                window.onload = function() {                    
+                    const db_nodes_data = loadChatbotConfig();
+                    db_nodes_data.then(data =>{
+                        _this.freezeFileuploadNode = data.freezeFileuploadNode ? data.freezeFileuploadNode : _this.freezeFileuploadNode;
+                        _this.show_docs = data.show_docs ? data.show_docs : _this.show_docs;
+                        _this.uploadedFiles = data.uploadedFiles ? data.uploadedFiles : _this.uploadedFiles;
+                        _this.freezeDbNode = data.freezeDbNode ? data.freezeDbNode : _this.freezeDbNode;
+                        _this.db_details = data.db_details ? data.db_details : _this.db_details;
+                        _this.serp_api_details = data.serp_api_details ? data.serp_api_details : _this.serp_api_details;
+                        _this.zandesk_details = data.zandesk_details ? data.zandesk_details : _this.zandesk_details;
+                        _this.freezeZandeskNode = data.freezeZandeskNode ? data.freezeZandeskNode : _this.freezeZandeskNode;
+                        _this.mistral_llm_details = {...data.mistral_llm_details};
+                        _this.openai_llm_details = {...data.openai_llm_details};
+                        _this.openai_ft_llm_details = {...data.openai_ft_llm_details};
+                        _this.mistral_ft_llm_details = {...data.mistral_ft_llm_details};
+                        _this.freezeScrappedNode = data.freezeScrappedNode ? data.freezeScrappedNode : _this.freezeScrappedNode;
+                        _this.show_urls = data.show_urls ? data.show_urls : _this.show_urls;
+                        _this.scrappedUrls = data.scrappedUrls ? data.scrappedUrls : _this.scrappedUrls;
+                    })
+                    
+                };
+            },
+
+            publish_chatbot(){
+
+                // this.export_chatbot(false);
+
+                if(existing_nodes.includes('document')){
+                    if(this.uploadedFiles.length < 1){
+                        showMessage('Upload at least 1 file or delete the Documents node','warning');
+                        return false;
+                    }
+
+                    else if(!this.freezeFileuploadNode){
+                        showMessage('Click on upload button in `Documents` node or delete the node','warning');
+                        return false;
+                    }
+                }
+
+                if(existing_nodes.includes('url')){
+                    if(this.scrappedUrls.length < 1){
+                        showMessage('Add at least 1 urls or delete the Urls node','warning');
+                        return false;
+                    }
+
+                    else if(!this.freezeScrappedNode){
+                        showMessage('Click on scrap button in `Urls` node or delete the node','warning');
+                        return false;
+                    }
+                }
+
+                if(existing_nodes.includes('google_search')){
+
+                    if(!this.serp_api_details.no_of_results || isNaN(this.serp_api_details.no_of_results)){
+                        showMessage('Please add a valid value for no of search in Google Search Node','warning')
+                        return;
+                    }
+                    if(this.serp_api_details.no_of_results < 1 || this.serp_api_details.no_of_results > 10){
+                        showMessage('No of search value in Google Search node should be between 1 and 10','warning')
+                        return;
+                    }
+                }
+
+                if(existing_nodes.includes('mysql')){
+
+                    for (let key in this.db_details) {
+                        if (!this.db_details[key]){
+                            showMessage('Please fill all the required fields in MySQL Database node','warning')
+                            return;
+                        }
+                    }
+
+                    if(!this.freezeDbNode){
+                        showMessage('Test the database connection or delete the MySQL Database node','warning');
+                        return false;
+                    }
+                }
+
+                if(existing_nodes.includes('zendesk')){
+
+                    for (let key in this.zandesk_details) {
+                        if (!this.zandesk_details[key]){
+                            showMessage('Please fill all the required fields in Zendesk node','warning')
+                            return;
+                        }
+                    }
+
+                    if(!this.freezeZandeskNode){
+                        showMessage('Test the zendesk credentials first or delete the Zendesk node','warning');
+                        return false;
+                    }
+                }
+
+                if(existing_nodes.includes('openai_llm') && !this.openai_llm_details.model){
+                    showMessage('Select an OpenAI model or delete the OpenAi node','error');
+                    return;
+                }
+
+                if(existing_nodes.includes('openai_ft_llm') && !this.openai_ft_llm_details.model){
+                    showMessage('Select a FineTuned OpenAI model or delete the FineTuned OpenAi node','error');
+                    return;
+                }
+
+                if(existing_nodes.includes('mistral_llm') && !this.mistral_llm_details.model){
+                    showMessage('Select a Mistral model or delete the Mistral node','error');
+                    return;
+                }
+
+                if(existing_nodes.includes('mistral_ft_llm') && !this.mistral_ft_llm_details.model){
+                    showMessage('Select a Finetuned Mistral model or delete the FineTuned Mistral node','error');
+                    return;
+                }
+
+                let requestOptions = { // test the chat nodes in background and create the pipeline
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{csrf_token}}',
+                    },
+                };
+
+                let response_is_ok = false;
+                // Make the fetch request
+                fetch(api_url, requestOptions)
+                    .then(response => {
+                        response_is_ok = response.ok;
+                        return response.json();
+                    })
+                    .then(data => {
+                        let message = data.message;
+
+                        if(response_is_ok){
+                            showMessage(message);
+                        }
+                        else{
+                            showMessage(message,'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Something Went wrong', error);
+                    });
+
+            },
+
+            set_null(obj){
+                for (let key in obj) {
+                    if (obj.hasOwnProperty(key)) {
+                        obj[key] = null;
+                    }
+                }
+            },
+
+            export_chatbot(show_message=true){
+
+                if (!existing_nodes.includes('mysql')){
+                    this.set_null(this.db_details);
+                }
+                if(!existing_nodes.includes('google_search')){
+                    this.serp_api_details.no_of_results = 1;
+                }
+                if (!existing_nodes.includes('mistral_llm')){
+                    this.set_null(this.mistral_llm_details);
+                }
+                if (!existing_nodes.includes('openai_llm')){
+                    this.set_null(this.openai_llm_details);
+                }
+                if (!existing_nodes.includes('openai_ft_llm')){
+                    this.set_null(this.openai_ft_llm_details);
+                }
+                if (!existing_nodes.includes('mistral_ft_llm')){
+                    this.set_null(this.mistral_ft_llm_details);
+                }
+                if (!existing_nodes.includes('zendesk')){
+                    this.set_null(this.zandesk_details);
+                }                
+
+                const nodes_data = {
+                    freezeFileuploadNode : this.freezeFileuploadNode,
+                    show_docs : this.show_docs,
+                    uploadedFiles : this.uploadedFiles,
+                    freezeDbNode : this.freezeDbNode,
+                    db_details : this.db_details,
+                    serp_api_details : this.serp_api_details,
+                    zandesk_details : this.zandesk_details,
+                    freezeZandeskNode : this.freezeZandeskNode,
+                    mistral_llm_details : this.mistral_llm_details,
+                    openai_llm_details : this.openai_llm_details,
+                    openai_ft_llm_details : this.openai_ft_llm_details,
+                    mistral_ft_llm_details : this.mistral_ft_llm_details,
+                    freezeScrappedNode : this.freezeScrappedNode,
+                    show_urls : this.show_urls,
+                    scrappedUrls : this.scrappedUrls,
+                }
+
+                save_chatbot(nodes_data,show_message);
+            },
+
+            testDb(){
+
+                for (let key in this.db_details) {
+                    if (!this.db_details[key]){
+                        showMessage('Please fill all the required fields','warning')
+                        return;
+                    }
+                }
+
+                let requestOptions = {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{csrf_token}}',
+                    },
+                    body: JSON.stringify(this.db_details)
+                };
+
+                // Make the fetch request
+                fetch("{% url 'dashboard:api:test_db_connection' %}", requestOptions)
+                    .then(response => {
+                        return response.json();
+                    })
+                    .then(data => {
+
+                        if(data.connected){
+                            showMessage('Connection Successful')
+                            this.freezeDbNode = true;
+                            this.export_chatbot(false);
+                        }
+                        else{
+                            showMessage('Unable to connect, please check DB credentials','error')
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Something Went wrong', error);
+                    });
+
+            },
+
+            resetDb(){
+                for (let key in this.db_details) {
+                    this.db_details[key] = null;
+                }
+
+                this.freezeDbNode = false;
+                this.export_chatbot(false);
+            },
+
+            testZandesk(){
+
+                for (let key in this.zandesk_details) {
+                    if (!this.zandesk_details[key]){
+                        showMessage('Please fill all the required fields','warning')
+                        return;
+                    }
+                }
+
+                let requestOptions = {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{csrf_token}}',
+                    },
+                    body: JSON.stringify(this.zandesk_details)
+                };
+
+                // Make the fetch request
+                fetch("{% url 'dashboard:api:test_zandesk_creds' %}", requestOptions)
+                    .then(response => {
+                        return response.json();
+                    })
+                    .then(data => {
+
+                        if(data.valid){
+                            showMessage('Credentials are valid')
+                            this.freezeZandeskNode = true;
+                            this.export_chatbot(false);
+                        }
+                        else{
+                            showMessage('Invalid Credentials, please check credentials and try again','error')
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Something Went wrong', error);
+                    });
+
+            },
+
+            resetZandesk(){
+
+                this.freezeZandeskNode = false;
+                this.export_chatbot(false);
+            },
+
+            isValidUrl(url) {
+                // Regular expression pattern for a URL
+                const urlPattern = /^(?:https?:\/\/)?(?:www\.)?[^\s.]+\.[^\s]{2,}$/i;
+                return urlPattern.test(url);
+            },
+
+            async isUrlReachable(url) {
+                try {
+                    const response = await fetch(url, {
+                    method: 'GET', // Use HEAD request to avoid fetching the body
+                    mode: 'no-cors' // Use 'no-cors' mode if you don't need CORS headers
+                    });
+
+                    return response.status === 200;
+                } catch (error) {
+                    console.log('error>>',error);
+                    return false;
+                }
+            },
+
+            urlToScrap : '', // current url in input in url node
+
+            async addUrl(){
+
+                let url = this.urlToScrap;
+
+                if(!url){
+                    showMessage("Url field can't be empty",'error');
+                    return false; 
+                } // check if url is empty
+
+                if(!this.isValidUrl(url)){
+                    showMessage("Invalid Url",'error');
+                    return false; 
+                } // check if url is valid
+
+                if(this.scrappedUrls.includes(url)){ // check if urls is not duplicate
+                    showMessage('Url already scrapped and saved','warning');
+                    return false;
+                }
+
+                // isReachable = await this.isUrlReachable(url);
+                // console.log('isReachable>>',isReachable);
+
+                // if(!isReachable){
+                //     showMessage('URL is not reachable or did not return a valid response','error');
+                //     return false;
+                // }
+                
+                this.scrappedUrls.push(url);
+                this.urlToScrap = '';
+                this.freezeScrappedNode = false;
+
+                if(this.scrappedUrls.length > 50){
+                    showMessage("It is recommended adding less than 50 urls",'warning');
+                }
+                
+            },
+
+            startScrappingUrls(){
+
+                const formData = new FormData();
+                formData.append('urls', JSON.stringify(this.scrappedUrls));
+
+                let requestOptions = {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{csrf_token}}',
+                    },
+                    body: formData
+                };
+
+                fetch("{% url 'dashboard:api:scrap_url' pk %}", requestOptions)
+                .then(response => {
+                    if (!response.ok) {
+                        showMessage('Something went wront in backend','error');
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    
+                    this.freezeScrappedNode = true;
+                    showMessage(`Scrapping Job Started Successfully for ${data.count} urls.`);
+                    // save chatbot
+                    this.export_chatbot(false);
+
+                })
+                .catch(error => {
+
+                    console.error('Error uploading files:', error);
+                });
+
+            },
+
+            removeUrl(index){
+                this.scrappedUrls.splice(index, 1);
+                // showMessage('Url Removed Successfully');
+                this.freezeScrappedNode = false;
+            },
+
+            uploadFiles() {
+                this.uploadedFiles = [];
+                const formData = new FormData();
+                const fileInput = document.getElementById('uploadDocFiles');
+                let file_count = 0
+                const allowedExtensions = ['pdf', 'txt', 'doc', 'docx'];
+
+                // Iterate through the selected files and append them to the form data
+                for (const file of fileInput.files) {
+                    const fileExtension = file.name.split('.').pop().toLowerCase();
+                    
+                    if (!allowedExtensions.includes(fileExtension)) {
+                        showMessage('Only .pdf, .txt, .doc and .docx file types are supported. Please Select Again','warning');
+                        fileInput.value = null;
+                        return;
+                    } else {
+                        formData.append('file', file);
+                        // this.uploadedFiles.push(file.name);
+                        file_count++;
+                    }
+                }
+
+                if(file_count == 0){
+                    showMessage('Please Select at least one file','error');
+                    return;
+                }
+
+                // check file type
+
+                let requestOptions = {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{csrf_token}}',
+                    },
+                    body: formData
+                };
+
+                
+                fetch("{% url 'dashboard:api:upload_document' pk %}", requestOptions)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                        showMessage('Something went wront in backend','error');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    this.freezeFileuploadNode = true;
+
+                    // add files in list after success from api
+                    for (const file of fileInput.files) {
+                        this.uploadedFiles.push(file.name);
+                    }
+
+                    showMessage(data.count + 'Files uploaded successfully');
+                    this.export_chatbot(false); // save chatbot as well on pdf upload
+                })
+                .catch(error => {
+                    console.error('Error uploading files:', error);
+                });
+            },
+
+            removeFiles(){
+
+                let requestOptions = {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{csrf_token}}',
+                    },
+                };
+
+                
+                fetch("{% url 'dashboard:api:upload_document' pk %}", requestOptions)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    this.freezeFileuploadNode = false;
+                    this.uploadedFiles = [];
+                    const fileInput = document.getElementById('uploadDocFiles');
+                    fileInput.value = null;
+
+                    showMessage('Files removed successfully');
+                    this.export_chatbot(false);
+                })
+                .catch(error => {
+                    console.error('Error uploading files:', error);
+                });
+
+            }
+
+        }));
+    });
+
+
+</script>
+
+{% endblock %}

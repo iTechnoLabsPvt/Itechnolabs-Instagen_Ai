@@ -1,0 +1,4 @@
+{
+    "secret_key": "secret_key",
+    "webhook_endpoint_secret": "webhook_endpoint_secret"
+}

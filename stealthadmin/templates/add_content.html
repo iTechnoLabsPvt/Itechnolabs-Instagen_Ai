@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if content %}Edit Content{% else %}Add Content{% endif %}
+{% endblock %}
+
+{% block head %}
+<link href="/static/admin/css/admin_form.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.quilljs.com/1.3.6/quill.snow.css">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+{% endblock %}
+
+{% block style1 %}
+
+{% endblock %}
+
+{% block main %}
+
+<div class="container w-90 card shadow-sm">
+  <h1>{% if content %}Edit Content{% else %}Add Content{% endif %}</h1>
+  <div class="messages">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+        {{ message }}
+    </div>
+    {% endfor %}
+  </div>
+  <form method="POST">
+    {% csrf_token %}
+    
+    <label for="title" class="form-label mt-2">Title:</label>
+    <input type="text" maxlength="100" id="title" name="title" class="form-control" placeholder="Enter title of the content" value="{{ content.title|default_if_none:'' }}" required>
+    <br>
+    
+    <label for="name" class="form-label">Name:</label>
+    <input type="text" maxlength="100" id="name" name="name" class="form-control" placeholder="Enter name of the content" value="{{ content.name|default_if_none:'' }}" required>
+    <br>
+    
+    <label for="is_shown" class="form-label mt-2">Is Shown:</label>
+    <input type="checkbox" id="is_shown" name="is_shown" {% if content.is_shown %}checked{% endif %}>
+    <br>
+    
+    <label for="topic" class="form-label mt-2">Topic:</label>
+    <select id="topic" name="topic" class="form-select" required>
+      <option value="">-- Select Topic --</option>
+      {% for topic in topics %}
+      <option value="{{ topic.id }}" {% if content and content.topic.id == topic.id %}selected{% endif %}>{{ topic.topic }}</option>
+      {% endfor %}
+    </select>
+    <br>
+    
+    <label for="content" class="form-label mt-2">Content:</label>
+    <textarea id="content" class="form-control" placeholder="Enter Content" name="content" required>{{ content.content|default_if_none:'' }}</textarea>
+    <br>
+    
+    <div class="d-flex justify-content-between">
+      <a class="btn btn-primary mt-3 mb-2" href="/admin/contents/">Back to Content List</a>
+      <button class="btn btn-primary mt-3 mb-2" type="submit">{% if content %}Update{% else %}Add Content{% endif %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block script %}
+<script src="//cdn.ckeditor.com/4.16.2/standard/ckeditor.js"></script>
+<script>
+  CKEDITOR.replace('content', {
+    height: 300
+  });
+</script>
+{% endblock %}

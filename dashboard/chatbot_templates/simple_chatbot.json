@@ -1,0 +1,93 @@
+{
+    "chatbot_name": "Simple Chatbot",
+    "existing_nodes": [
+        "input",
+        "output",
+        "mistral_llm"
+    ],
+    "node_name_map": {
+        "1": "input",
+        "2": "output",
+        "4": "mistral_llm"
+    },
+    "export": {
+        "drawflow": {
+            "Home": {
+                "data": {
+                    "1": {
+                        "id": 1,
+                        "name": "input",
+                        "data": {},
+                        "class": "input",
+                        "html": "\n            <div>\n                <div style=\"width: 250px;\">\n                    <div class=\"panel h-full p-2\">\n                        <div class=\"flex items-center dark:text-white-light mb-2\">\n                            <h5 class=\"font-bold text-lg\">Input</h5>\n                        </div>\n\n                        <div class=\"space-y-4\" onmouseover=\"this.style.cursor='pointer';\">\n                            <form method=\"post\" action=\"\">\n                                <input autocomplete=\"off\" id=\"input\" type=\"text\" class=\"form-input m-0\" placeholder=\"User Input\" name=\"input\">\n                            </form>\n\n                        </div>\n                    </div>\n                </div>\n            </div>",
+                        "typenode": false,
+                        "inputs": {},
+                        "outputs": {
+                            "output_1": {
+                                "connections": [
+                                    {
+                                        "node": "4",
+                                        "output": "input_1"
+                                    }
+                                ]
+                            }
+                        },
+                        "pos_x": 11,
+                        "pos_y": 25
+                    },
+                    "2": {
+                        "id": 2,
+                        "name": "output",
+                        "data": {},
+                        "class": "output",
+                        "html": "\n            <div>\n                <div style=\"width: 250px;\">\n                    <div class=\"panel h-full p-2\">\n                        <div class=\"flex items-center dark:text-white-light mb-2\">\n                            <h5 class=\"font-bold text-lg\">Output</h5>\n                        </div>\n\n                        <div class=\"space-y-4\" onmouseover=\"this.style.cursor='pointer';\">\n                            <form method=\"post\" action=\"\">\n                                <input autocomplete=\"off\" id=\"output\" type=\"text\" class=\"form-input m-0\" placeholder=\"Chatbot Output\" readonly name=\"output\">\n                            </form>\n\n                        </div>\n                    </div>\n                </div>\n            </div>",
+                        "typenode": false,
+                        "inputs": {
+                            "input_1": {
+                                "connections": [
+                                    {
+                                        "node": "4",
+                                        "input": "output_1"
+                                    }
+                                ]
+                            }
+                        },
+                        "outputs": {},
+                        "pos_x": 1266,
+                        "pos_y": 435
+                    },
+                    "4": {
+                        "id": 4,
+                        "name": "mistral_llm",
+                        "data": {},
+                        "class": "mistral_llm",
+                        "html": "\n            <div>\n                <div style=\"width: 400px;\">\n                    <div class=\"panel h-full p-2\">\n                        <div class=\"flex items-center dark:text-white-light mb-2\">\n                            <h5 class=\"font-bold text-lg\">Mistral</h5>\n                        </div>\n\n                        <div class=\"space-y-4\" onmouseover=\"this.style.cursor='pointer';\">\n                            <form method=\"post\" action=\"\">\n\n                                <select id=\"mistral_model_select\" name=\"property_type\" class=\"form-select\">\n                                    <option value=\"\">Select Mistral LLM Model</option>\n                                    <option value=\"mistral_7b\">Mistral 7B</option>\n                                    <option value=\"mistral_8x7b\">Mixtral 8X7B</option>\n                                </select>\n                                <br><br>\n\n                                <div>\n                                    <label for=\"instructions\">Instructions</label>\n                                    <textarea id=\"mistral_instructions\" class=\"form-input\" name=\"instructions\"\n                                        rows=\"5\"></textarea>\n                                </div>\n                                <br>\n\n                                <div>\n                                    <label for=\"prompt\">Prompt</label>\n                                    <textarea id=\"openai_prompt\" class=\"form-input\" name=\"prompt\" rows=\"3\"></textarea>\n                                </div>\n\n                            </form>\n\n                        </div>\n                    </div>\n                </div>\n            </div>",
+                        "typenode": false,
+                        "inputs": {
+                            "input_1": {
+                                "connections": [
+                                    {
+                                        "node": "1",
+                                        "input": "output_1"
+                                    }
+                                ]
+                            }
+                        },
+                        "outputs": {
+                            "output_1": {
+                                "connections": [
+                                    {
+                                        "node": "2",
+                                        "output": "input_1"
+                                    }
+                                ]
+                            }
+                        },
+                        "pos_x": 560,
+                        "pos_y": 91
+                    }
+                }
+            }
+        }
+    }
+}

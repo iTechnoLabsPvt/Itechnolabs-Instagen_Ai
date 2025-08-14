@@ -1,0 +1,66 @@
+{% load static %}
+
+
+<footer class="footer-sec">
+  <div class="footer-shade"></div>
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-3 col-md-6 col-sm-12" id="footer-spacing">
+        <div class="fotter-content">
+          <h5>Quick Links</h5>
+          <ul>
+            <li><a href='/'> Home</a></li>
+            <li><a href="{% url 'home:login' %}"> Login</a></li>
+            <li><a href="{% url 'home:register' %}"> Register</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 col-sm-12" id="footer-spacing">
+        <div class="fotter-content">
+          <h5>Support</h5>
+          <ul>
+            <li><a href="{% url 'home:pricing' %}"> Pricing</a></li>
+            <li><a href="{% url 'home:learnpage' %}">Learn </a></li>
+            <li><a href="{% url 'documentation:docs' %}">Documentation </a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 col-sm-12" id="footer-spacing">
+        <div class="fotter-content">
+          <h5>Company</h5>
+          <ul>
+            <li><a href="{% url 'home:aboutpage' %}">About Us</a> </li>
+            <li><a href="https://discord.gg/zJCBtuyXay" target="_blank">Discord Link</a> </li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 col-sm-12">
+        <div class="fotter-content">
+          <h5>Legal</h5>
+          <ul>
+            <li><a  href="{% url 'home:termandcondition' %}"> Terms & Conditions</a></li>
+            <li><a href="{% url 'home:privacypolicy' %}">Privacy Policy</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <hr class="horizontal-divider">
+    <div class="footer-bottom-content text-center">
+      <img src="{% static 'instagen/assets/images/main-logo.png'%}" alt="img" class="">
+      <p>@2024 Instagen.All rights reserved.</p>
+      <ul>
+        <!-- <li><img src="{% static 'instagen/assets/images/facebook.png' %}"></li> -->
+        <!-- <li><img src="{% static 'instagen/assets/images/twitter.png' %}"></li> -->
+        <li><a href="https://www.linkedin.com/company/instagen-ai/"><img src="{% static 'instagen/assets/images/linkedin.png' %}"></a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+
+
+    

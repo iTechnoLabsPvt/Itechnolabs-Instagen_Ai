@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Default LLM Models | Admin Panel{% endblock %}
+
+{% block head %}
+<link href="/static/admin/css/admin_form.css" rel="stylesheet" />
+{% endblock %}
+
+{% block main %}
+<div class="container w-90 card shadow-sm">
+    <h1>Default API Models</h1>
+
+    <div class="messages">
+        {% for message in messages %}
+        <div id="alert-message" class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if default_model_data %}
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="sqlagent_open_ai_model">SQL Agent OpenAI Model:</label>
+            <input type="text" name="sqlagent_open_ai_model" value="{{ default_model_data.sqlagent_open_ai_model }}" required id="sqlagent_open_ai_model" placeholder="">
+        </div>
+
+        <div class="form-group">
+            <label for="default_openai_model">Default OpenAI Model:</label>
+            <input type="text" name="default_openai_model" value="{{ default_model_data.default_openai_model }}" required id="default_openai_model" placeholder="">
+        </div>
+
+        <div class="form-group">
+            <label for="default_mistral_model">Default MistralAI Model:</label>
+            <input type="text" name="default_mistral_model" value="{{ default_model_data.default_mistral_model }}" required id="default_mistral_model" placeholder="">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </form>
+
+    {% endif %}
+    
+</div>
+
+<script>
+const displayDuration = 3;
+
+function hideMessage() {
+    const messageElement = document.getElementById('alert-message');
+    if (messageElement) {
+        messageElement.style.display = 'none';
+    }
+}
+
+setTimeout(hideMessage, displayDuration * 1000);
+</script>
+{% endblock %}

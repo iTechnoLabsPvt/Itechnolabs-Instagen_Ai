@@ -1,0 +1,50 @@
+version: '3'
+
+services:
+  redis:
+    image: redis:6
+
+  django:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: gunicorn --bind 0.0.0.0:8000 stealth_ai.wsgi:application
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+
+  websocket:
+    build:
+      context: .
+      dockerfile: Dockerfile.websocket
+    command: daphne -b 0.0.0.0 -p 8080 stealth_ai.asgi:application
+    volumes:
+      - .:/app
+    ports:
+      - "8080:8080"
+    depends_on:
+      - redis
+
+  celery:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: celery -A stealth_ai worker --loglevel=info --concurrency=8
+    volumes:
+      - .:/app
+    depends_on:
+      - redis
+
+  qdrant:
+    image: qdrant/qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - ./qdrant_storage:/qdrant/storage:z
+
+volumes:
+  qdrant_storage:

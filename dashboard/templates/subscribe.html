@@ -1,0 +1,164 @@
+{% extends 'components/layouts/default.html' %}
+
+{% block title%}Subscription Plans{% endblock %}
+{% load static %}
+
+{% block content %}
+
+<div x-data="subscribeData">
+
+    <div class="flex p-4 mb-5 dark:border-[#253b5c]">
+        <h5 class="font-bold text-3xl dark:text-white-light">Subscription Plans</h5>
+
+        {% if have_subscription %}
+        <form method="post" style="margin-left: auto;">
+            {% csrf_token %}
+            <button class="btn btn-outline-danger font-bold" onclick="return confirm('Are you sure you want to cancel the subscription?');">Cancel Subscription</button>
+        </form>
+        {% endif %}
+
+    </div>
+
+    <div class="px-5">
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="custom-message-div flex items-center p-3.5 rounded {{ message.tags }}">
+            <span class="ltr:pr-2 rtl:pl-2"><strong class="ltr:mr-1 rtl:ml-1">{{ message}}</strong><span>
+        </div>
+        {% endfor %}
+        <br>
+        {% endif %}
+
+        <div class="panel text-center text-3xl border-2 dark:border-dark">
+            <div class="mb-5">
+                <div class="max-w-[320px] md:max-w-[990px] mx-auto">
+
+                    {% if subscription_plans %}
+                    <div class="md:flex justify-between space-y-4 md:space-y-0 md:space-x-4 rtl:space-x-reverse">
+                        {% for plan in subscription_plans %}
+
+                        {% if user_have_subscription and user_subscription and user_subscription.id == plan.id %}
+
+                        {% autoescape off %}
+                        
+                        <div class="p-3 lg:p-5 border-2 dark:border-dark text-center rounded group hover:border-primary">
+                            <h3 class="text-xl font-bold lg:text-2xl">{{ plan.title }}</h3>
+                            <div
+                                class="border-t border-black dark:border-white-dark w-1/5 mx-auto my-6 group-hover:border-primary">
+                            </div>
+                            <p class="text-[15px]">{{ plan.description }}</p>
+                            <div class="my-7 p-2.5 text-center text-lg group-hover:text-primary"><strong
+                                    class="text-[#3b3f5c] dark:text-white-dark text-xl lg:text-xl group-hover:text-primary">${{plan.price|floatformat:0 }}</strong> / monthly</div>
+
+                            <a href="#" class="btn btn-success font-bold w-full" disabled>Current Plan</a>
+
+                            <div>
+                                <ul class="space-y-2.5 mb-5 text-sm font-semibold group-hover:text-primary">
+                                    <li class="flex justify-center items-center">
+                                        {{ plan.features }}
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        {% endautoescape %}
+
+                        {% elif user_have_subscription and user_subscription and user_subscription.id != plan.id %}
+
+                            {% autoescape off %}
+                            <div class="p-3 lg:p-5 border-2 dark:border-dark text-center rounded group hover:border-primary">
+                                <h3 class="text-xl font-bold lg:text-2xl">{{ plan.title }}</h3>
+                                <div
+                                    class="border-t border-black dark:border-white-dark w-1/5 mx-auto my-6 group-hover:border-primary">
+                                </div>
+                                <p class="text-[15px]">{{ plan.description }}</p>
+                                <div class="my-7 p-2.5 text-center text-lg group-hover:text-primary"><strong
+                                        class="text-[#3b3f5c] dark:text-white-dark text-xl lg:text-xl group-hover:text-primary">${{plan.price|floatformat:0 }}</strong> / monthly</div>
+
+                                <a href="{% url 'dashboard:buy_subscription' plan.id %}"
+                                class="btn btn-primary w-full">Change Plan</a>
+
+                                <div>
+                                    <ul class="space-y-2.5 mt-5 text-sm font-semibold group-hover:text-primary">
+                                        <li class="flex justify-center items-center">
+                                            {{ plan.features }}
+                                        </li>
+
+
+                                    </ul>
+                                </div>
+                            </div>
+                            {% endautoescape %}
+
+                        {% elif not user_have_subscription %}
+
+                            {% autoescape off %}
+                            <div class="p-3 lg:p-5 border-2 dark:border-dark text-center rounded group hover:border-primary">
+                                <h3 class="text-xl font-bold lg:text-2xl">{{ plan.title }}</h3>
+                                <div
+                                    class="border-t border-black dark:border-white-dark w-1/5 mx-auto my-6 group-hover:border-primary">
+                                </div>
+                                <p class="text-[15px]">{{ plan.description }}</p>
+                                <div class="my-7 p-2.5 text-center text-lg group-hover:text-primary"><strong
+                                        class="text-[#3b3f5c] dark:text-white-dark text-xl lg:text-xl group-hover:text-primary">${{plan.price|floatformat:0 }}</strong> / monthly</div>
+
+                                <a href="{% url 'dashboard:buy_subscription' plan.id %}"
+                                class="btn btn-success w-full">Buy Now</a>
+                                <div>
+                                    
+                                    <ul class="space-y-2.5 mt-5 text-sm font-semibold group-hover:text-primary">
+                                        <li class="flex justify-center items-center">
+                                            {{ plan.features }}
+                                        </li>
+
+
+                                    </ul>
+                                </div>
+                            </div>
+                            {% endautoescape %}
+
+                        {% endif %}
+
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <br>
+                    <div class="flex justify-center">
+                        <h1>No Plans Available</h1>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener("alpine:init", () => {
+        Alpine.data("subscribeData", () => ({
+
+            init() {
+                
+            },
+            showMessage(msg = '', type = 'success') {
+                const toast = window.Swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 3000,
+                });
+                toast.fire({
+                    icon: type,
+                    title: msg,
+                    padding: '10px 20px',
+                });
+            },
+
+        }));
+    });
+</script>
+
+
+{% endblock %}

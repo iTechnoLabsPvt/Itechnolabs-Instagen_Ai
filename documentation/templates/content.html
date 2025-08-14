@@ -1,0 +1,26 @@
+{% extends "doc_base.html" %}
+{% block title %}{{ content.name|title }}{% endblock %}
+
+{% block main %}
+
+<br>
+<div class="container mx-auto px-4">
+    <div class="bg-white-light/30  shadow-md rounded-lg overflow-hidden">
+        <section class="p-4 bg-white">
+            <a href="{% url 'documentation:topic' content.topic.slug %}" class="text-primary font-bold"> {{ content.topic|title }}</a>
+            <div class="mt-2 text-3xl font-bold prose prose-gray dark:prose-invert">
+                {{ content.title|title }}
+            </div>
+            <div class="mt-2 mb-2 text-xl font-semibold prose prose-gray dark:prose-invert">
+                {{ content.name|title }}
+            </div>
+            <hr>
+            <div class="mt-2 text-lg prose prose-gray dark:prose-invert">
+                {{ content.content|safe }}
+            </div>
+        </section>
+
+    </div>
+</div>
+
+{% endblock %}

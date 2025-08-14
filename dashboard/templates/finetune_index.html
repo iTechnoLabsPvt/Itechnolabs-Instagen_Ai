@@ -1,0 +1,853 @@
+{% extends 'components/layouts/default.html' %}
+{% load static %}
+
+{% block content %}
+<div x-data="finetune">
+
+    <div class="flex items-center justify-between flex-wrap gap-4">
+        <h2 class="text-xl">Fine Tuned LLMs</h2>
+        <div class="flex sm:flex-row flex-col sm:items-center sm:gap-3 gap-4 w-full sm:w-auto">
+            <div class="flex gap-3">
+                <div>
+                    <button type="button" class="btn btn-primary" @click="openFineTuneLLMCreateModel=true">
+                        Start Fine Tuning LLM
+                    </button>
+
+                </div>
+                <div>
+                    <button type="button" class="btn btn-outline-primary p-2 bg-primary text-white"
+                        :class="{ 'bg-primary text-white': displayType === 'list' }" @click="displayType='list'">
+
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+                            class="w-5 h-5">
+                            <path d="M2 5.5L3.21429 7L7.5 3" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round"></path>
+                            <path opacity="0.5" d="M2 12.5L3.21429 14L7.5 10" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round"></path>
+                            <path d="M2 19.5L3.21429 21L7.5 17" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round"></path>
+                            <path d="M22 19L12 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                            </path>
+                            <path opacity="0.5" d="M22 12L12 12" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round"></path>
+                            <path d="M22 5L12 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-outline-primary p-2"
+                        :class="{ 'bg-primary text-white': displayType === 'grid' }" @click="displayType='grid'">
+
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+                            class="w-5 h-5">
+                            <path opacity="0.5"
+                                d="M2.5 6.5C2.5 4.61438 2.5 3.67157 3.08579 3.08579C3.67157 2.5 4.61438 2.5 6.5 2.5C8.38562 2.5 9.32843 2.5 9.91421 3.08579C10.5 3.67157 10.5 4.61438 10.5 6.5C10.5 8.38562 10.5 9.32843 9.91421 9.91421C9.32843 10.5 8.38562 10.5 6.5 10.5C4.61438 10.5 3.67157 10.5 3.08579 9.91421C2.5 9.32843 2.5 8.38562 2.5 6.5Z"
+                                stroke="currentColor" stroke-width="1.5"></path>
+                            <path opacity="0.5"
+                                d="M13.5 17.5C13.5 15.6144 13.5 14.6716 14.0858 14.0858C14.6716 13.5 15.6144 13.5 17.5 13.5C19.3856 13.5 20.3284 13.5 20.9142 14.0858C21.5 14.6716 21.5 15.6144 21.5 17.5C21.5 19.3856 21.5 20.3284 20.9142 20.9142C20.3284 21.5 19.3856 21.5 17.5 21.5C15.6144 21.5 14.6716 21.5 14.0858 20.9142C13.5 20.3284 13.5 19.3856 13.5 17.5Z"
+                                stroke="currentColor" stroke-width="1.5"></path>
+                            <path
+                                d="M2.5 17.5C2.5 15.6144 2.5 14.6716 3.08579 14.0858C3.67157 13.5 4.61438 13.5 6.5 13.5C8.38562 13.5 9.32843 13.5 9.91421 14.0858C10.5 14.6716 10.5 15.6144 10.5 17.5C10.5 19.3856 10.5 20.3284 9.91421 20.9142C9.32843 21.5 8.38562 21.5 6.5 21.5C4.61438 21.5 3.67157 21.5 3.08579 20.9142C2.5 20.3284 2.5 19.3856 2.5 17.5Z"
+                                stroke="currentColor" stroke-width="1.5"></path>
+                            <path
+                                d="M13.5 6.5C13.5 4.61438 13.5 3.67157 14.0858 3.08579C14.6716 2.5 15.6144 2.5 17.5 2.5C19.3856 2.5 20.3284 2.5 20.9142 3.08579C21.5 3.67157 21.5 4.61438 21.5 6.5C21.5 8.38562 21.5 9.32843 20.9142 9.91421C20.3284 10.5 19.3856 10.5 17.5 10.5C15.6144 10.5 14.6716 10.5 14.0858 9.91421C13.5 9.32843 13.5 8.38562 13.5 6.5Z"
+                                stroke="currentColor" stroke-width="1.5"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- Finetune Status LLM Modal -->
+    <div class="fixed inset-0 bg-[black]/60 z-[999] hidden overflow-y-auto"
+        :class="openFineTuneLLMEventModel && '!block'">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div x-show="openFineTuneLLMEventModel" x-transition x-transition.duration.300
+                class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-5xl maxwlg my-8">
+                <div class="flex bg-[#fbfbfb] dark:bg-[#121c2c] items-center justify-between px-5 py-3">
+                    <h5 class="font-bold text-lg" x-text="`Job status of ${selectedFineTuneLLMName}`">Fine Tune Job
+                        Status</h5>
+                    <hr>
+                    <button type="button" class="btn btn-outline-danger btn-sm" x-show="fine_tune_events.length > 10"
+                        @click="openFineTuneLLMEventModel = false, selectedFineTuneLLM=null">Close</button>
+                </div>
+                <div class="p-5">
+                    <div class="dark:text-white-dark/70 text-base font-medium text-[#1f2937]">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#ID</th>
+                                        <th>Created At</th>
+                                        <th>Message</th>
+                                        <th class="text-center">Level</th>
+                                        <th>Object</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <template x-for="data in fine_tune_events">
+                                        <tr>
+                                            <td x-text="data.id"></td>
+                                            <td x-text="convertDate(data.created_at)" class="whitespace-nowrap"></td>
+                                            <td x-text="data.message"></td>
+                                            <td> <span class="badge whitespace-nowrap"
+                                                    :class="{'badge-outline-primary': data.level === 'info', 'badge-outline-danger': data.level === 'error'}"
+                                                    x-text="data.level"></span></td>
+                                            <td class="text-center" x-text="data.object"></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+
+                            </table>
+                        </div>
+
+                    </div>
+                    <div class="flex justify-end items-center mt-8">
+                        <button type="button" class="btn btn-outline-danger"
+                            @click="openFineTuneLLMEventModel = false, selectedFineTuneLLM=null">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Finetune LLM Modal -->
+    <div class="fixed inset-0 bg-[black]/60 z-[999] hidden overflow-y-auto"
+        :class="openFineTuneLLMCreateModel && '!block'">
+        <div class="flex items-center justify-center min-h-screen px-4"
+            @delete_click.self="openFineTuneLLMCreateModel = false, newFinetuneLLMName = null">
+            <div x-show="openFineTuneLLMCreateModel" x-transition x-transition.duration.300
+                class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-lg my-8">
+                <div class="flex bg-[#fbfbfb] dark:bg-[#121c2c] items-center justify-between px-5 py-3">
+                    <h5 class="font-bold text-lg">Create New Finetune LLM</h5>
+                    <hr>
+                </div>
+                <div class="p-5">
+                    <div class="dark:text-white-dark/70 text-base font-medium text-[#1f2937]">
+                        <div>
+                            <label for="instructions">Enter Fine Tune LLM Name</label>
+                            <input type="text" x-model="newFinetuneLLMName" class="form-input"
+                                placeholder="My Custom LLM model">
+                        </div>
+                        <br>
+                        <div>
+                            <label for="instructions">Select A Base Model</label>
+                            <select class="form-select" x-model="newFinetuneBaseModel">
+                                <option value="">Select Model</option>
+                                {% for model,value in available_fined_tuned_models.items %}
+                                <option value="{{model}}">{{value}}</option>
+                                {% endfor %}
+                            </select>
+
+                        </div>
+                        <br>
+                        <div>
+                            <label for="instructions">Upload Train and Test Dataset in CSV</label>
+                            <input id="uploadCsvFile" type="file"
+                                class="form-input file:py-2 file:px-4 file:border-0 file:font-semibold p-0 file:bg-primary/90 ltr:file:mr-5 rtl:file:ml-5 file:text-white file:hover:bg-primary"
+                                multiple_delete="multiple" accept=".csv,.xlsx">
+                        </div>
+
+                    </div>
+                    <div class="flex justify-start items-center mt-2">
+                        <span class="">Download sample training data set :</span>
+                        <a href="/media/sample_training_data/openai.xlsx"
+                            class="text-info font-semibold hover:text-primary mr-2 ml-2">OpenAi</a>
+                        <a href="/media/sample_training_data/mistral.csv"
+                            class="text-info font-semibold hover:text-primary">Mistral</a>
+                    </div>
+                    <div class="flex justify-end items-center mt-6">
+                        <button type="button" class="btn btn-outline-primary"
+                            @click="openFineTuneLLMCreateModel = false, newFinetuneLLMName = null, newFinetuneBaseModel = null;">Cancel</button>
+                        <button type="button" class="btn btn-success ml-3" @click="createFineTuneLLm()">Create</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Delete Fine Tune Modal -->
+    <div class="fixed inset-0 bg-[black]/60 z-[999] hidden overflow-y-auto"
+        :class="openFineTuneLLMDeleteModal && '!block'">
+        <div class="flex items-center justify-center min-h-screen px-4"
+            @click.self="openFineTuneLLMDeleteModal = false, selectedFineTuneLLM =  null">
+            <div x-show="openFineTuneLLMDeleteModal" x-transition x-transition.duration.300
+                class="panel border-0 p-0 rounded-lg overflow-hidden w-full max-w-lg my-8">
+                <div class="flex bg-[#fbfbfb] dark:bg-[#121c2c] items-center justify-between px-5 py-3">
+                    <h5 class="font-bold text-lg">Delete Fine Tuned LLM</h5>
+                    <hr>
+                </div>
+                <div class="p-5">
+                    <div class="dark:text-white-dark/70 text-base font-medium text-[#1f2937]">
+                        <p class="text-dark-light">Are you sure you want to delete this fine tuned LLM?</p>
+                        <p class="text-danger font-bold">
+                            NOTE: The Fine Tuned LLM will be permanently removed. This action cannot be undone.
+                        </p>
+                    </div>
+                    <div class="flex justify-end items-center mt-8">
+                        <button type="button" class="btn btn-outline-primary"
+                            @click="openFineTuneLLMDeleteModal = false">Cancel</button>
+                        <button type="button" class="btn btn-danger ml-3" @click="deleteFinetuneLLM()">Delete
+                            Model</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="pt-5">
+
+        <template x-if="displayType=='grid'">
+            <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
+                <template x-for="llm in finetune_llm_list">
+
+                    <div class="panel h-full">
+                        <div class="flex items-center dark:text-white-light mb-5">
+
+                            <!-- Mistral AI SVG Logo -->
+                            <template x-if="llm.provider=='mistral'">
+                                <svg width="100px" height="32px" viewBox="0 0 512 164" version="1.1" class="dark:fill-white"
+                                    xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid">
+                                    <title>Mistral AI</title>
+                                    <g>
+                                        <g transform="translate(213.3167, 27.4293)" fill="#000000">
+                                            <path
+                                                d="M3.54926427,0.866543136 L14.7228067,0.866543136 L19.3327713,17.5381056 L20.9144735,24.0433432 L21.204218,24.0433432 L22.7664598,17.5381056 L27.3980472,0.866543136 L38.5715896,0.866543136 L38.5715896,47.9106495 L29.5614007,47.9106495 L29.5614007,33.3473459 L29.5670358,32.5879187 C29.6450324,27.0205397 30.5137834,16.3474271 30.9885004,11.494286 L30.7722732,11.494286 L27.1612784,24.1211468 L23.498389,35.4534436 L18.3305581,35.4534436 L14.6038817,24.1211468 L11.2361425,11.494286 L10.9864,11.494286 L11.101213,12.6193443 C11.6427988,18.1141469 12.4134998,28.4113913 12.4134998,33.3473459 L12.4134998,47.9106495 L3.54926427,47.9106495 L3.54926427,0.866543136 Z M48.0762959,38.9834424 L59.0682074,38.9834424 L59.0682074,9.79416023 L48.0762959,9.79416023 L48.0762959,0.86620785 L80.7103914,0.86620785 L80.7103914,9.79416023 L69.7217233,9.79416023 L69.7217233,38.9834424 L80.7103914,38.9834424 L80.7103914,47.9113948 L48.0762959,47.9113948 L48.0762959,38.9834424 Z M89.7022114,41.9836366 L95.8160364,34.6711876 C99.3740556,37.5834161 103.76455,39.5803727 108.328025,39.5803727 C112.848256,39.5803727 114.93593,37.8308744 114.93593,35.5313486 C114.93593,32.1436542 112.137949,31.3245562 107.684749,29.4605139 L101.552545,26.844371 C96.3382252,24.8636234 91.5758204,20.8664682 91.5758204,14.018679 C91.5758204,6.22752234 98.5977998,0 108.826429,0 C114.487258,0 120.20755,2.12230676 124.457496,6.15944427 L119.090736,12.8710773 C115.774891,10.4915867 112.841769,9.19594223 108.242616,9.19594223 C104.73541,9.19594223 102.353667,10.6504356 102.353667,13.3973316 C102.353667,16.2274341 105.508422,17.2637336 110.023247,18.9548793 L115.781378,21.3938031 C121.946017,23.7030544 125.835945,27.5456831 125.835945,34.1849157 C125.835945,42.0052487 119.272367,48.776315 107.620962,48.776315 C101.260638,48.776315 94.6927359,46.4508546 89.7022114,41.9836366 Z M145.739032,9.79417006 L131.628043,9.79417006 L131.628043,0.866217681 L170.501375,0.866217681 L170.501375,9.79417006 L156.392548,9.79417006 L156.392548,47.9114046 L145.739032,47.9114046 L145.739032,9.79417006 Z M188.420134,9.31643532 L193.613913,9.31643532 C199.208792,9.31643532 202.211107,10.8779085 202.211107,15.5234262 C202.211107,20.1289615 199.208792,22.5365478 193.613913,22.5365478 L188.420134,22.5365478 L188.420134,9.31643532 Z M214.913376,47.911297 L204.26851,29.0904126 C209.293631,26.8189825 212.655964,22.4360516 212.655964,15.5234262 C212.655964,4.44245627 204.614496,0.936171221 194.779555,0.867153617 L177.746077,0.866110028 L177.746077,47.911297 L188.420134,47.911297 L188.420134,30.9868731 L194.011771,30.9868731 L202.998175,47.911297 L214.913376,47.911297 Z M232.595264,28.4272429 L233.708834,24.0929392 L237.360912,8.92125547 L237.649576,8.92125547 C238.458111,12.4671812 239.420543,16.2915278 240.339083,19.8992811 L242.513607,28.4272429 L232.595264,28.4272429 Z M247.484672,47.9105377 L258.779301,47.9105377 L244.119095,0.866431332 L231.350876,0.866431332 L216.69067,47.9105377 L227.590685,47.9105377 L230.464345,36.7230418 L244.630472,36.7230418 L247.484672,47.9105377 Z M267.100055,0.866543136 L277.731949,0.866543136 L277.731949,38.9837777 L298.683287,38.9837777 L298.683287,47.9106495 L267.100055,47.9106495 L267.100055,0.866543136 Z">
+                                            </path>
+                                            <path
+                                                d="M15.9208113,103.897061 L17.0343816,99.5627576 L20.6864596,84.3899932 L20.975123,84.3899932 C21.7836584,87.9359189 22.7460902,91.7608169 23.6646304,95.3688852 L25.8391546,103.897061 L15.9208113,103.897061 Z M30.8058942,123.398726 L42.1048484,123.398726 L27.4392362,76.3351691 L14.6656122,76.3351691 L0,123.398726 L10.9043395,123.398726 L13.7801617,112.204747 L27.9506136,112.204747 L30.8058942,123.398726 Z M48.0762959,114.453272 L59.0682074,114.453272 L59.0682074,85.2629094 L48.0762959,85.2629094 L48.0762959,76.334957 L80.7103914,76.334957 L80.7103914,85.2629094 L69.7217233,85.2629094 L69.7217233,114.453272 L80.7103914,114.453272 L80.7103914,123.381225 L48.0762959,123.381225 L48.0762959,114.453272 Z M90.1825178,128.063257 L125.049168,128.063257 L125.049168,136.17178 L90.1825178,136.17178 L90.1825178,128.063257 Z">
+                                            </path>
+                                        </g>
+                                        <g>
+                                            <rect fill="#000000" x="122.925214" y="0" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#F7D046" x="138.290866" y="0" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#000000" x="0" y="0" width="30.7313035" height="30.7313035">
+                                            </rect>
+                                            <rect fill="#000000" x="0" y="30.7313035" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#000000" x="0" y="61.462607" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#000000" x="0" y="92.1939105" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#000000" x="0" y="122.925214" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#F7D046" x="15.3656518" y="0" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#F2A73B" x="138.290866" y="30.7313035" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#F2A73B" x="15.3656518" y="30.7313035" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#000000" x="92.1939105" y="30.7313035" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#F2A73B" x="107.559562" y="30.7313035" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#F2A73B" x="46.0969553" y="30.7313035" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#EE792F" x="76.8282588" y="61.462607" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#EE792F" x="107.559562" y="61.462607" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#EE792F" x="46.0969553" y="61.462607" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#000000" x="61.462607" y="92.1939105" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#EB5829" x="76.8282588" y="92.1939105" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#EE792F" x="138.290866" y="61.462607" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#EE792F" x="15.3656518" y="61.462607" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#000000" x="122.925214" y="92.1939105" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#EB5829" x="138.290866" y="92.1939105" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#000000" x="122.925214" y="122.925214" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#EB5829" x="15.3656518" y="92.1939105" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#EA3326" x="138.290866" y="122.925214" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                            <rect fill="#EA3326" x="15.3656518" y="122.925214" width="30.7313035"
+                                                height="30.7313035"></rect>
+                                        </g>
+                                    </g>
+                                </svg>
+                            </template>
+
+                            <!-- Open AI SVG Logo -->
+                            <template x-if="llm.provider=='openai'">
+                                <svg viewBox="0 0 3800 350" xmlns="http://www.w3.org/2000/svg" class="dark:fill-white" style="max-width: 300px;min-width: 300px;">
+                                    <path
+                                        d="m367.44 153.84c0 52.32 33.6 88.8 80.16 88.8s80.16-36.48 80.16-88.8-33.6-88.8-80.16-88.8-80.16 36.48-80.16 88.8zm129.6 0c0 37.44-20.4 61.68-49.44 61.68s-49.44-24.24-49.44-61.68 20.4-61.68 49.44-61.68 49.44 24.24 49.44 61.68z" />
+                                    <path
+                                        d="m614.27 242.64c35.28 0 55.44-29.76 55.44-65.52s-20.16-65.52-55.44-65.52c-16.32 0-28.32 6.48-36.24 15.84v-13.44h-28.8v169.2h28.8v-56.4c7.92 9.36 19.92 15.84 36.24 15.84zm-36.96-69.12c0-23.76 13.44-36.72 31.2-36.72 20.88 0 32.16 16.32 32.16 40.32s-11.28 40.32-32.16 40.32c-17.76 0-31.2-13.2-31.2-36.48z" />
+                                    <path
+                                        d="m747.65 242.64c25.2 0 45.12-13.2 54-35.28l-24.72-9.36c-3.84 12.96-15.12 20.16-29.28 20.16-18.48 0-31.44-13.2-33.6-34.8h88.32v-9.6c0-34.56-19.44-62.16-55.92-62.16s-60 28.56-60 65.52c0 38.88 25.2 65.52 61.2 65.52zm-1.44-106.8c18.24 0 26.88 12 27.12 25.92h-57.84c4.32-17.04 15.84-25.92 30.72-25.92z" />
+                                    <path
+                                        d="m823.98 240h28.8v-73.92c0-18 13.2-27.6 26.16-27.6 15.84 0 22.08 11.28 22.08 26.88v74.64h28.8v-83.04c0-27.12-15.84-45.36-42.24-45.36-16.32 0-27.6 7.44-34.8 15.84v-13.44h-28.8z" />
+                                    <path
+                                        d="m1014.17 67.68-65.28 172.32h30.48l14.64-39.36h74.4l14.88 39.36h30.96l-65.28-172.32zm16.8 34.08 27.36 72h-54.24z" />
+                                    <path d="m1163.69 68.18h-30.72v172.32h30.72z" />
+                                    <path
+                                        d="m297.06 130.97c7.26-21.79 4.76-45.66-6.85-65.48-17.46-30.4-52.56-46.04-86.84-38.68-15.25-17.18-37.16-26.95-60.13-26.81-35.04-.08-66.13 22.48-76.91 55.82-22.51 4.61-41.94 18.7-53.31 38.67-17.59 30.32-13.58 68.54 9.92 94.54-7.26 21.79-4.76 45.66 6.85 65.48 17.46 30.4 52.56 46.04 86.84 38.68 15.24 17.18 37.16 26.95 60.13 26.8 35.06.09 66.16-22.49 76.94-55.86 22.51-4.61 41.94-18.7 53.31-38.67 17.57-30.32 13.55-68.51-9.94-94.51zm-120.28 168.11c-14.03.02-27.62-4.89-38.39-13.88.49-.26 1.34-.73 1.89-1.07l63.72-36.8c3.26-1.85 5.26-5.32 5.24-9.07v-89.83l26.93 15.55c.29.14.48.42.52.74v74.39c-.04 33.08-26.83 59.9-59.91 59.97zm-128.84-55.03c-7.03-12.14-9.56-26.37-7.15-40.18.47.28 1.3.79 1.89 1.13l63.72 36.8c3.23 1.89 7.23 1.89 10.47 0l77.79-44.92v31.1c.02.32-.13.63-.38.83l-64.41 37.19c-28.69 16.52-65.33 6.7-81.92-21.95zm-16.77-139.09c7-12.16 18.05-21.46 31.21-26.29 0 .55-.03 1.52-.03 2.2v73.61c-.02 3.74 1.98 7.21 5.23 9.06l77.79 44.91-26.93 15.55c-.27.18-.61.21-.91.08l-64.42-37.22c-28.63-16.58-38.45-53.21-21.95-81.89zm221.26 51.49-77.79-44.92 26.93-15.54c.27-.18.61-.21.91-.08l64.42 37.19c28.68 16.57 38.51 53.26 21.94 81.94-7.01 12.14-18.05 21.44-31.2 26.28v-75.81c.03-3.74-1.96-7.2-5.2-9.06zm26.8-40.34c-.47-.29-1.3-.79-1.89-1.13l-63.72-36.8c-3.23-1.89-7.23-1.89-10.47 0l-77.79 44.92v-31.1c-.02-.32.13-.63.38-.83l64.41-37.16c28.69-16.55 65.37-6.7 81.91 22 6.99 12.12 9.52 26.31 7.15 40.1zm-168.51 55.43-26.94-15.55c-.29-.14-.48-.42-.52-.74v-74.39c.02-33.12 26.89-59.96 60.01-59.94 14.01 0 27.57 4.92 38.34 13.88-.49.26-1.33.73-1.89 1.07l-63.72 36.8c-3.26 1.85-5.26 5.31-5.24 9.06l-.04 89.79zm14.63-31.54 34.65-20.01 34.65 20v40.01l-34.65 20-34.65-20z" />
+                                </svg>
+                            </template>
+
+                            <div x-data="dropdown" @click.outside="open = false"
+                                class="dropdown ltr:ml-auto rtl:mr-auto">
+                                <a href="javascript:;" @click="toggle">
+                                    <svg class="w-5 h-5 text-black/70 dark:text-white/70 hover:!text-primary"
+                                        viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="5" cy="12" r="2" stroke="currentColor" stroke-width="1.5" />
+                                        <circle opacity="0.5" cx="12" cy="12" r="2" stroke="currentColor"
+                                            stroke-width="1.5" />
+                                        <circle cx="19" cy="12" r="2" stroke="currentColor" stroke-width="1.5" />
+                                    </svg>
+                                </a>
+                                <ul x-cloak x-show="open" x-transition x-transition.duration.300ms
+                                    class="ltr:right-0 rtl:left-0">
+                                    <li>
+                                        <a href="javascript:;" class="text-success font-bold"
+                                            @click="open=getFinetuneStatus(llm)">Check status</a>
+
+                                        <a href="javascript:;" class="text-primary font-bold"
+                                            x-show="llm.provider=='openai'"
+                                            @click="open=getFinetuneEvents(llm.id,llm.model_name)">Get Events</a>
+
+                                        <a href="javascript:;" class="text-danger font-semibold" x-show="['succeeded','failed','Completed','Failed'].includes(llm.status)"
+                                            @click="selectedFineTuneLLM=llm.id,openFineTuneLLMDeleteModal=true">Delete</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+
+                            <div
+                                class="flex items-center p-4 mb-4 text-sm text-blue-800 border border-blue-300 rounded-lg bg-blue-50 dark:bg-gray-800 dark:text-blue-400 dark:border-blue-800">
+                                <div>
+                                    <div class="font-bold text-xl" x-text="llm.model_name">Custom Model Name</div>
+                                    <div class="mt-2" x-text="llm.base_model_api_name">Custom Model API Name</div>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-between items-center">
+                                <span class="badge whitespace-nowrap"
+                                    :class="{'bg-primary': llm.status == 'running', 'bg-success': ['succeeded','Completed'].includes(llm.status), 'bg-danger': ['failed','Failed'].includes(llm.status), 'bg-secondary' : !['running','succeeded','Completed','failed','Failed'].includes(llm.status)}"
+                                    x-text="llm.status"></span>
+
+                                <span class="flex items-center space-x-1">
+                                    <span x-show="!llm.finished_at" class="font-bold">Time Elapsed : <span
+                                            x-text="getDurationFromTime(llm.created_at)">1 hour</span></span>
+                                    <span x-show="llm.finished_at" class="font-bold">Finished In : <span
+                                            x-text="getDurationFromTime(llm.created_at,llm.finished_at)">1
+                                            hour</span></span>
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </template>
+            </div>
+        </template>
+
+        <template x-if="displayType=='list'">
+
+            <div class="panel">
+
+                <div class="">
+                    <table class="table-striped">
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>Name</th>
+                                <th>Base model</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="llm in finetune_llm_list" :key="llm.id">
+                                <tr>
+                                    <td>
+                                        <!-- Mistral AI SVG Logo -->
+                                        <template x-if="!llm.base_model_api_name.includes('gpt')">
+                                            <svg width="100px" height="32px" viewBox="0 0 512 164" version="1.1" class="dark:fill-white"
+                                                xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid">
+                                                <title>Mistral AI</title>
+                                                <g>
+                                                    <g transform="translate(213.3167, 27.4293)" fill="#000000">
+                                                        <path
+                                                            d="M3.54926427,0.866543136 L14.7228067,0.866543136 L19.3327713,17.5381056 L20.9144735,24.0433432 L21.204218,24.0433432 L22.7664598,17.5381056 L27.3980472,0.866543136 L38.5715896,0.866543136 L38.5715896,47.9106495 L29.5614007,47.9106495 L29.5614007,33.3473459 L29.5670358,32.5879187 C29.6450324,27.0205397 30.5137834,16.3474271 30.9885004,11.494286 L30.7722732,11.494286 L27.1612784,24.1211468 L23.498389,35.4534436 L18.3305581,35.4534436 L14.6038817,24.1211468 L11.2361425,11.494286 L10.9864,11.494286 L11.101213,12.6193443 C11.6427988,18.1141469 12.4134998,28.4113913 12.4134998,33.3473459 L12.4134998,47.9106495 L3.54926427,47.9106495 L3.54926427,0.866543136 Z M48.0762959,38.9834424 L59.0682074,38.9834424 L59.0682074,9.79416023 L48.0762959,9.79416023 L48.0762959,0.86620785 L80.7103914,0.86620785 L80.7103914,9.79416023 L69.7217233,9.79416023 L69.7217233,38.9834424 L80.7103914,38.9834424 L80.7103914,47.9113948 L48.0762959,47.9113948 L48.0762959,38.9834424 Z M89.7022114,41.9836366 L95.8160364,34.6711876 C99.3740556,37.5834161 103.76455,39.5803727 108.328025,39.5803727 C112.848256,39.5803727 114.93593,37.8308744 114.93593,35.5313486 C114.93593,32.1436542 112.137949,31.3245562 107.684749,29.4605139 L101.552545,26.844371 C96.3382252,24.8636234 91.5758204,20.8664682 91.5758204,14.018679 C91.5758204,6.22752234 98.5977998,0 108.826429,0 C114.487258,0 120.20755,2.12230676 124.457496,6.15944427 L119.090736,12.8710773 C115.774891,10.4915867 112.841769,9.19594223 108.242616,9.19594223 C104.73541,9.19594223 102.353667,10.6504356 102.353667,13.3973316 C102.353667,16.2274341 105.508422,17.2637336 110.023247,18.9548793 L115.781378,21.3938031 C121.946017,23.7030544 125.835945,27.5456831 125.835945,34.1849157 C125.835945,42.0052487 119.272367,48.776315 107.620962,48.776315 C101.260638,48.776315 94.6927359,46.4508546 89.7022114,41.9836366 Z M145.739032,9.79417006 L131.628043,9.79417006 L131.628043,0.866217681 L170.501375,0.866217681 L170.501375,9.79417006 L156.392548,9.79417006 L156.392548,47.9114046 L145.739032,47.9114046 L145.739032,9.79417006 Z M188.420134,9.31643532 L193.613913,9.31643532 C199.208792,9.31643532 202.211107,10.8779085 202.211107,15.5234262 C202.211107,20.1289615 199.208792,22.5365478 193.613913,22.5365478 L188.420134,22.5365478 L188.420134,9.31643532 Z M214.913376,47.911297 L204.26851,29.0904126 C209.293631,26.8189825 212.655964,22.4360516 212.655964,15.5234262 C212.655964,4.44245627 204.614496,0.936171221 194.779555,0.867153617 L177.746077,0.866110028 L177.746077,47.911297 L188.420134,47.911297 L188.420134,30.9868731 L194.011771,30.9868731 L202.998175,47.911297 L214.913376,47.911297 Z M232.595264,28.4272429 L233.708834,24.0929392 L237.360912,8.92125547 L237.649576,8.92125547 C238.458111,12.4671812 239.420543,16.2915278 240.339083,19.8992811 L242.513607,28.4272429 L232.595264,28.4272429 Z M247.484672,47.9105377 L258.779301,47.9105377 L244.119095,0.866431332 L231.350876,0.866431332 L216.69067,47.9105377 L227.590685,47.9105377 L230.464345,36.7230418 L244.630472,36.7230418 L247.484672,47.9105377 Z M267.100055,0.866543136 L277.731949,0.866543136 L277.731949,38.9837777 L298.683287,38.9837777 L298.683287,47.9106495 L267.100055,47.9106495 L267.100055,0.866543136 Z">
+                                                        </path>
+                                                        <path
+                                                            d="M15.9208113,103.897061 L17.0343816,99.5627576 L20.6864596,84.3899932 L20.975123,84.3899932 C21.7836584,87.9359189 22.7460902,91.7608169 23.6646304,95.3688852 L25.8391546,103.897061 L15.9208113,103.897061 Z M30.8058942,123.398726 L42.1048484,123.398726 L27.4392362,76.3351691 L14.6656122,76.3351691 L0,123.398726 L10.9043395,123.398726 L13.7801617,112.204747 L27.9506136,112.204747 L30.8058942,123.398726 Z M48.0762959,114.453272 L59.0682074,114.453272 L59.0682074,85.2629094 L48.0762959,85.2629094 L48.0762959,76.334957 L80.7103914,76.334957 L80.7103914,85.2629094 L69.7217233,85.2629094 L69.7217233,114.453272 L80.7103914,114.453272 L80.7103914,123.381225 L48.0762959,123.381225 L48.0762959,114.453272 Z M90.1825178,128.063257 L125.049168,128.063257 L125.049168,136.17178 L90.1825178,136.17178 L90.1825178,128.063257 Z">
+                                                        </path>
+                                                    </g>
+                                                    <g>
+                                                        <rect fill="#000000" x="122.925214" y="0" width="30.7313035"
+                                                            height="30.7313035"></rect>
+                                                        <rect fill="#F7D046" x="138.290866" y="0" width="30.7313035"
+                                                            height="30.7313035"></rect>
+                                                        <rect fill="#000000" x="0" y="0" width="30.7313035"
+                                                            height="30.7313035">
+                                                        </rect>
+                                                        <rect fill="#000000" x="0" y="30.7313035" width="30.7313035"
+                                                            height="30.7313035"></rect>
+                                                        <rect fill="#000000" x="0" y="61.462607" width="30.7313035"
+                                                            height="30.7313035"></rect>
+                                                        <rect fill="#000000" x="0" y="92.1939105" width="30.7313035"
+                                                            height="30.7313035"></rect>
+                                                        <rect fill="#000000" x="0" y="122.925214" width="30.7313035"
+                                                            height="30.7313035"></rect>
+                                                        <rect fill="#F7D046" x="15.3656518" y="0" width="30.7313035"
+                                                            height="30.7313035"></rect>
+                                                        <rect fill="#F2A73B" x="138.290866" y="30.7313035"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#F2A73B" x="15.3656518" y="30.7313035"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#000000" x="92.1939105" y="30.7313035"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#F2A73B" x="107.559562" y="30.7313035"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#F2A73B" x="46.0969553" y="30.7313035"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#EE792F" x="76.8282588" y="61.462607"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#EE792F" x="107.559562" y="61.462607"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#EE792F" x="46.0969553" y="61.462607"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#000000" x="61.462607" y="92.1939105"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#EB5829" x="76.8282588" y="92.1939105"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#EE792F" x="138.290866" y="61.462607"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#EE792F" x="15.3656518" y="61.462607"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#000000" x="122.925214" y="92.1939105"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#EB5829" x="138.290866" y="92.1939105"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#000000" x="122.925214" y="122.925214"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#EB5829" x="15.3656518" y="92.1939105"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#EA3326" x="138.290866" y="122.925214"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                        <rect fill="#EA3326" x="15.3656518" y="122.925214"
+                                                            width="30.7313035" height="30.7313035"></rect>
+                                                    </g>
+                                                </g>
+                                            </svg>
+                                        </template>
+
+                                        <!-- Open AI SVG Logo -->
+                                        <template x-if="llm.base_model_api_name.includes('gpt')">
+                                            <svg class="w-auto h-100 m-0  dark:fill-white" xmlns="http://www.w3.org/2000/svg" style="max-width: 80px;min-width: 80px;"
+                                                viewBox="2.13 0 1161.56 319.99">
+                                                <path
+                                                    d="m367.44 153.84c0 52.32 33.6 88.8 80.16 88.8s80.16-36.48 80.16-88.8-33.6-88.8-80.16-88.8-80.16 36.48-80.16 88.8zm129.6 0c0 37.44-20.4 61.68-49.44 61.68s-49.44-24.24-49.44-61.68 20.4-61.68 49.44-61.68 49.44 24.24 49.44 61.68z">
+                                                </path>
+                                                <path
+                                                    d="m614.27 242.64c35.28 0 55.44-29.76 55.44-65.52s-20.16-65.52-55.44-65.52c-16.32 0-28.32 6.48-36.24 15.84v-13.44h-28.8v169.2h28.8v-56.4c7.92 9.36 19.92 15.84 36.24 15.84zm-36.96-69.12c0-23.76 13.44-36.72 31.2-36.72 20.88 0 32.16 16.32 32.16 40.32s-11.28 40.32-32.16 40.32c-17.76 0-31.2-13.2-31.2-36.48z">
+                                                </path>
+                                                <path
+                                                    d="m747.65 242.64c25.2 0 45.12-13.2 54-35.28l-24.72-9.36c-3.84 12.96-15.12 20.16-29.28 20.16-18.48 0-31.44-13.2-33.6-34.8h88.32v-9.6c0-34.56-19.44-62.16-55.92-62.16s-60 28.56-60 65.52c0 38.88 25.2 65.52 61.2 65.52zm-1.44-106.8c18.24 0 26.88 12 27.12 25.92h-57.84c4.32-17.04 15.84-25.92 30.72-25.92z">
+                                                </path>
+                                                <path
+                                                    d="m823.98 240h28.8v-73.92c0-18 13.2-27.6 26.16-27.6 15.84 0 22.08 11.28 22.08 26.88v74.64h28.8v-83.04c0-27.12-15.84-45.36-42.24-45.36-16.32 0-27.6 7.44-34.8 15.84v-13.44h-28.8z">
+                                                </path>
+                                                <path
+                                                    d="m1014.17 67.68-65.28 172.32h30.48l14.64-39.36h74.4l14.88 39.36h30.96l-65.28-172.32zm16.8 34.08 27.36 72h-54.24z">
+                                                </path>
+                                                <path d="m1163.69 68.18h-30.72v172.32h30.72z"></path>
+                                                <path
+                                                    d="m297.06 130.97c7.26-21.79 4.76-45.66-6.85-65.48-17.46-30.4-52.56-46.04-86.84-38.68-15.25-17.18-37.16-26.95-60.13-26.81-35.04-.08-66.13 22.48-76.91 55.82-22.51 4.61-41.94 18.7-53.31 38.67-17.59 30.32-13.58 68.54 9.92 94.54-7.26 21.79-4.76 45.66 6.85 65.48 17.46 30.4 52.56 46.04 86.84 38.68 15.24 17.18 37.16 26.95 60.13 26.8 35.06.09 66.16-22.49 76.94-55.86 22.51-4.61 41.94-18.7 53.31-38.67 17.57-30.32 13.55-68.51-9.94-94.51zm-120.28 168.11c-14.03.02-27.62-4.89-38.39-13.88.49-.26 1.34-.73 1.89-1.07l63.72-36.8c3.26-1.85 5.26-5.32 5.24-9.07v-89.83l26.93 15.55c.29.14.48.42.52.74v74.39c-.04 33.08-26.83 59.9-59.91 59.97zm-128.84-55.03c-7.03-12.14-9.56-26.37-7.15-40.18.47.28 1.3.79 1.89 1.13l63.72 36.8c3.23 1.89 7.23 1.89 10.47 0l77.79-44.92v31.1c.02.32-.13.63-.38.83l-64.41 37.19c-28.69 16.52-65.33 6.7-81.92-21.95zm-16.77-139.09c7-12.16 18.05-21.46 31.21-26.29 0 .55-.03 1.52-.03 2.2v73.61c-.02 3.74 1.98 7.21 5.23 9.06l77.79 44.91-26.93 15.55c-.27.18-.61.21-.91.08l-64.42-37.22c-28.63-16.58-38.45-53.21-21.95-81.89zm221.26 51.49-77.79-44.92 26.93-15.54c.27-.18.61-.21.91-.08l64.42 37.19c28.68 16.57 38.51 53.26 21.94 81.94-7.01 12.14-18.05 21.44-31.2 26.28v-75.81c.03-3.74-1.96-7.2-5.2-9.06zm26.8-40.34c-.47-.29-1.3-.79-1.89-1.13l-63.72-36.8c-3.23-1.89-7.23-1.89-10.47 0l-77.79 44.92v-31.1c-.02-.32.13-.63.38-.83l64.41-37.16c28.69-16.55 65.37-6.7 81.91 22 6.99 12.12 9.52 26.31 7.15 40.1zm-168.51 55.43-26.94-15.55c-.29-.14-.48-.42-.52-.74v-74.39c.02-33.12 26.89-59.96 60.01-59.94 14.01 0 27.57 4.92 38.34 13.88-.49.26-1.33.73-1.89 1.07l-63.72 36.8c-3.26 1.85-5.26 5.31-5.24 9.06l-.04 89.79zm14.63-31.54 34.65-20.01 34.65 20v40.01l-34.65 20-34.65-20z">
+                                                </path>
+                                            </svg>
+                                        </template>
+
+                                    </td>
+
+                                    <td x-text="llm.model_name" class="whitespace-nowrap"></td>
+                                    <td x-text="llm.base_model_api_name"></td>
+                                    <td>
+                                        <span x-show="!llm.finished_at" class="font-bold">Time Elapsed : <span
+                                                x-text="getDurationFromTime(llm.created_at)">1 hour</span></span>
+                                        <span x-show="llm.finished_at" class="font-bold">Finished In : <span
+                                                x-text="getDurationFromTime(llm.created_at,llm.finished_at)">1
+                                                hour</span></span>
+                                    </td>
+                                    <td> <span class="badge whitespace-nowrap"
+                                        :class="{'bg-primary': llm.status == 'running', 'bg-success': ['succeeded','Completed'].includes(llm.status), 'bg-danger': ['failed','Failed'].includes(llm.status), 'bg-secondary' : !['running','succeeded','Completed','failed','Failed'].includes(llm.status)}"
+                                        x-text="llm.status"></span></td>
+                                    <td class="text-center">
+                                        <div x-data="dropdown" @click.outside="open = false" class="dropdown">
+                                            <a href="javascript:;" class="inline-block" @click="toggle">
+                                                <!-- <svg> ... </svg> -->
+                                                <svg class="w-5 h-5 text-black/70 dark:text-white/70 hover:!text-primary"
+                                                    viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <circle cx="5" cy="12" r="2" stroke="currentColor"
+                                                        stroke-width="1.5">
+                                                    </circle>
+                                                    <circle opacity="0.5" cx="12" cy="12" r="2" stroke="currentColor"
+                                                        stroke-width="1.5"></circle>
+                                                    <circle cx="19" cy="12" r="2" stroke="currentColor"
+                                                        stroke-width="1.5">
+                                                    </circle>
+                                                </svg>
+                                            </a>
+                                            <ul x-cloak x-show="open" x-transition x-transition.duration.300ms
+                                                class="ltr:right-0 rtl:left-0">
+
+                                                <li>
+                                                    <a href="javascript:;" class="text-success font-bold"
+                                                        @click="open=getFinetuneStatus(llm)">Check status</a>
+                                                </li>
+
+                                                <li>
+                                                    <a href="javascript:;" class="text-primary font-bold"
+                                                        @click="open=getFinetuneEvents(llm.id,llm.model_name)">Get
+                                                        Events</a>
+                                                </li>
+
+                                                <li>
+                                                    <a href="javascript:;" class="text-danger font-semibold" x-show="['succeeded','failed','Completed','Failed'].includes(llm.status)"
+                                                        @click="selectedFineTuneLLM=llm.id,openFineTuneLLMDeleteModal=true">Delete</a>
+                                                </li>
+
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </template>
+
+    </div>
+</div>
+<script>
+    document.addEventListener("alpine:init", () => {
+        Alpine.data("finetune", () => ({
+
+            displayType: 'grid',
+            openFineTuneLLMDeleteModal: false,
+            openFineTuneLLMCreateModel: false,
+            newFinetuneLLMName: null,
+            newFinetuneBaseModel: null,
+            selectedFineTuneLLM: null,
+            selectedFineTuneLLMName: null,
+            url: "{% url 'dashboard:api:get_create_finetune_llm' %}",
+            finetune_llm_list: [],
+            openFineTuneLLMEventModel: false,
+            fine_tune_events: [],
+
+            init() {
+                this.fetchFineTuneLLMs();
+            },
+
+            convertDate(unixTime) {
+
+                // Convert Unix timestamp to milliseconds
+                const date = new Date(unixTime * 1000);
+
+                // Extract human-readable components
+                const year = date.getFullYear();
+                const month = date.getMonth() + 1; // Months are zero-indexed
+                const day = date.getDate();
+                const hours = date.getHours();
+                const minutes = date.getMinutes();
+                const seconds = date.getSeconds();
+
+                // Format the date and time as a string
+                return `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')} ${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            },
+
+            deleteFinetuneLLM() {
+
+                let requestOptions = {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{csrf_token}}',
+                    },
+                };
+
+                fetch(`${this.url}${this.selectedFineTuneLLM}/`, requestOptions)
+                    .then(response => {
+                        if (response.status == 406) {
+                            return response.json();
+                        }
+                        else if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        else {
+                            this.finetune_llm_list = this.finetune_llm_list.filter(item => item.id !== this.selectedFineTuneLLM);
+                            this.showMessage('Model deletion process started successfully.');
+                            this.openFineTuneLLMDeleteModal = false;
+                            this.selectedFineTuneLLM = null;
+                        }
+                    })
+                    .then(data => {
+                        this.showMessage(data.message, 'error');
+                    })
+                    .catch(error => {
+                        console.error('Something Went wrong', error);
+                    });
+
+            },
+
+            getDurationFromTime(created_at, finished_at = null) {
+
+                if (!created_at) {
+                    return 'calculating';
+                }
+                // Convert UNIX timestamps to milliseconds
+                const createdAtMs = created_at * 1000;
+                const finishedAtMs = finished_at ? finished_at * 1000 : Date.now();
+
+                // Calculate the difference in milliseconds
+                const durationMs = finishedAtMs - createdAtMs;
+
+                // Convert milliseconds to hours, minutes, and seconds
+                const hours = Math.floor(durationMs / (1000 * 60 * 60));
+                const minutes = Math.floor((durationMs % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((durationMs % (1000 * 60)) / 1000);
+
+                // Construct the duration string
+                let durationString = '';
+                if (hours > 0) {
+                    durationString += `${hours}h `;
+                }
+                if (minutes > 0 || hours > 0) {
+                    durationString += `${minutes}m `;
+                }
+                durationString += `${seconds}s`;
+
+                return durationString;
+            },
+
+            fetchFineTuneLLMs() {
+                let requestOptions = {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{csrf_token}}',
+                    },
+                };
+                fetch(this.url, requestOptions)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        this.finetune_llm_list = data;
+                    })
+                    .catch(error => {
+                        console.error('Something Went wrong', error);
+                    });
+            },
+
+            getFinetuneStatus(llm_model) {
+
+                let model_id = llm_model.id;
+
+                let requestOptions = {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{csrf_token}}',
+                    },
+                };
+                fetch(`/dashboard/api/finetune/${model_id}/?get_status=true`, requestOptions)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+
+                        if (data.status) {
+
+                            llm_model.status = data.status;
+
+                            if (data.status == 'succeeded' || data.status == 'Completed') {
+                                this.showMessage('Fine Tuning job completed Successfully');
+                            }
+                            else if (data.status == 'failed' || data.status == 'Failed') {
+                                this.showMessage('Fine Tuning job failed', 'error');
+                            }
+                            else if (data.status == 'running') {
+                                this.showMessage('Fine Tuning job is still running', 'warning');
+                            }
+                            else {
+                                this.showMessage(`Error in fine tuning job : ${data.status}`, 'warning')
+                            }
+                        }
+                        else {
+                            this.showMessage('Job training id is not allocated yet, Please wait sometime !', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Something Went wrong', error);
+                    });
+
+                return false;
+            },
+
+            getFinetuneEvents(model_id, model_name) {
+
+                this.fine_tune_events = [];
+
+                let requestOptions = {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{csrf_token}}',
+                    },
+                };
+                fetch(`/dashboard/api/finetune/${model_id}/?get_events=true`, requestOptions)
+                    .then(response => {
+                        if(response.status == 400){
+                            return response.json();
+                        }
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+
+                        if(data.error){
+                            this.showMessage(data.error,type = 'error');
+                            return;
+                        }
+
+                        this.fine_tune_events = data;
+
+                        this.selectedFineTuneLLMName = model_name;
+                        this.openFineTuneLLMEventModel = true;
+
+                    })
+                    .catch(error => {
+                        console.error('Something Went wrong', error);
+                    });
+
+                return false;
+            },
+
+            createFineTuneLLm() {
+
+                if (!this.newFinetuneLLMName) {
+                    this.showMessage('Please enter custom model name', type = 'error');
+                    return;
+                }
+
+                if (!this.newFinetuneBaseModel) {
+                    this.showMessage('Please select a base mode', type = 'error');
+                    return;
+                }
+
+                const fileInput = document.getElementById('uploadCsvFile');
+                const file = fileInput.files[0]
+
+                if (!file) {
+                    this.showMessage('Please Select a file', 'error');
+                    return;
+                }
+                const fileExtension = file.name.split('.').pop().toLowerCase();
+                if (fileExtension != 'csv' && fileExtension != 'xlsx') {
+                    this.showMessage('Only .csv and .xlsx file types is supported. Please Select Again', 'warning');
+                    fileInput.value = null;
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('model_name', this.newFinetuneLLMName);
+                formData.append('base_model_api_name', this.newFinetuneBaseModel);
+                formData.append('csv_file', file);
+
+                let requestOptions = {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{csrf_token}}',
+                    },
+                    body: formData
+                };
+
+                let invalid_csv = false;
+
+                // Make the fetch request
+                fetch(this.url, requestOptions)
+                    .then(response => {
+                        if (response.status == 400) {
+                            invalid_csv = true;
+                            return response.json();
+                        }
+
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+
+                        if (invalid_csv) {
+                            this.showMessage(data.message, type = 'warning')
+                        }
+                        else {
+                            this.finetune_llm_list.push(data);
+                            this.openFineTuneLLMCreateModel = false
+                            this.newFinetuneLLMName = null;
+                            fileInput.value = null;
+                            this.newFinetuneBaseModel = null;
+                        }
+
+
+                    })
+                    .catch(error => {
+                        console.error('Something Went wrong', error);
+                    });
+
+            },
+
+            showMessage(msg = '', type = 'success') {
+                const toast = window.Swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 3000,
+                });
+                toast.fire({
+                    icon: type,
+                    title: msg,
+                    padding: '10px 20px',
+                });
+            }
+
+        }));
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,5 @@
+{
+    "mistral_api_key": "mistral_api_key",
+    "openai_api_key": "openai_api_key",
+    "serp_api_key": "serp_api_key"
+}

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Subscription List | Admin Panel{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+{% endblock %}
+
+{% block style1 %}
+
+{% endblock %}
+
+{% block main %}
+
+
+<div class="container w-90 card shadow-sm">
+    <div class="messages">
+        {% for message in messages %}
+        <div  id="alert-message" class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    <div class="d-flex justify-content-between align-items-center">
+        <h4 class="card-title mt-3 mb-2">Subscription Plan List</h4>
+
+        <a href="{% url 'stealthadmin:add_subscription' %}" class="btn btn-primary mt-3 mb-2">Add New Subscription Plan</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Current Price</th>
+                    <th>No of Chatbots</th>
+                    <th>No of runs</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plan in subscription_list %}
+                <tr>
+                    <td>{{ plan.title }}</td>
+                    <td>{% if plan.description %}{{ plan.description }}{% else %} - {% endif %}</td>
+                    <td>$ {{ plan.price }}</td>
+                    <td>{{ plan.no_of_chatbots }}</td>
+                    <td>{{ plan.no_of_runs }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'stealthadmin:edit_subscription' plan.id %}" class="btn btn-warning btn-sm">Edit</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="row mt-3 mb-3">
+        <div class="col">
+            {% if page_obj.has_previous %}
+            <a class="btn btn-info btn-sm float-start mx-2" href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q }}">
+                <i class="fa-solid fa-chevron-left"></i> Previous
+            </a>
+            {% endif %}
+        </div>
+        <div class="col">
+            {% if page_obj.has_next %}
+            <a class="btn btn-info btn-sm float-end mx-2" href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q }}">
+                Next <i class="fa-solid fa-chevron-right"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@2.8.2/dist/alpine.min.js" defer></script>
+<script>
+    const displayDuration =3; // seconds
+
+// Function to hide the message
+function hideMessage() {
+    const messageElement = document.getElementById('alert-message');
+    if (messageElement) {
+        messageElement.style.display = 'none';
+    }
+}
+
+// Set a timeout to hide the message after the specified duration
+setTimeout(hideMessage, displayDuration * 1000);
+</script>
+{% endblock %}

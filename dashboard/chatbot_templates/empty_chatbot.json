@@ -1,0 +1,10 @@
+{
+    "chatbot_name": "Empty Chatbot",
+    "export": {
+        "drawflow": {
+            "Home": {
+                "data": {}
+            }
+        }
+    }
+}

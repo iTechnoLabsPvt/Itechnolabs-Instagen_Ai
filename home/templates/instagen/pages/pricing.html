@@ -1,0 +1,188 @@
+{% extends "components/base.html" %}
+{% load static %}
+
+{% block content %}
+<!-- Banner-sec-start -->
+<section class="banner-sec">
+  <div class="container">
+    <div class="banner-shade"></div>
+    <div class="row">
+      <div class="col">
+        <div class="banner-text text-light text-center">
+          <h2 class="banner-heading cmn-font">Pricing</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Banner-sec-end -->
+<!-- pricing-sec-start -->
+
+
+<section class="pricing-sec">
+  <div class="container">
+    <!-- <div class="pricing-detail m-auto"> -->
+      <div class="row justify-content-center">
+
+      <div class="col-lg-3 col-md-6 col-sm-12">
+        <div class="pricing-item">
+          <h4 class="text-center cmn-font">Free</h4>
+
+          <h2 class="text-center cmn-font">$0<span> /month</span></h2>
+
+          <p class="text-center">Let's delve into the capabilities of Instagen and grasp its fundamental concepts.</p>
+          <div class="price-btn">
+
+            <a href="#" class="outline-btn">Free Plan</a>
+
+          </div>
+          <hr class="pricing-horizontal">
+          <div>
+            <ul data-hook="benefits" class="benefits-list">
+              <li data-hook="benefit">
+                <img src="/static/instagen/assets/images/rightIcon.png" alt="img"> 100 runs per month*
+              </li>
+              <li>
+                <img src="/static/instagen/assets/images/rightIcon.png" alt="img"> 1 chatbot
+              </li>
+              <li>
+                <img src="/static/instagen/assets/images/rightIcon.png" alt="img"> Individual usage
+              </li>
+              <li>
+                <img src="/static/instagen/assets/images/rightIcon.png" alt="img"> Community support in Discord
+              </li>
+
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {% if pricing_options %}
+        {% for pricing_option in pricing_options %}
+        {% autoescape off %}
+        <div class="col-lg-3 col-md-6 col-sm-12">
+          <div class="pricing-item">
+            <h4 class="text-center cmn-font">{{ pricing_option.title}}</h4>
+
+            <h2 class="text-center cmn-font">${{ pricing_option.price|floatformat:0 }}<span> /month</span></h2>
+
+            <p class="text-center">{{pricing_option.description}}</p>
+            <div class="price-btn">
+
+              {% if pricing_option.price > 0 %}
+              {% if user.is_authenticated %}
+              <a href="{% url 'dashboard:subscribe' %}" class="outline-btn">Buy</a>
+              {% else %}
+              <a href="{% url 'home:login' %}?next={% url 'dashboard:subscribe' %}" class="outline-btn">Buy</a>
+              {% endif %}
+              {% endif %}
+
+            </div>
+            <hr class="pricing-horizontal">
+            {{pricing_option.features}}
+          </div>
+        </div>
+        {% endautoescape %}
+        {% endfor %}
+      {% else %}
+      <div class="col-12 text-center">
+        <p>No plans available</p>
+      </div>
+      {% endif %}
+
+      <div class="col-lg-3 col-md-6 col-sm-12">
+        <div class="pricing-item">
+          <h4 class="text-center cmn-font">Custom</h4>
+
+          <h2 class="text-center cmn-font">custom<span> /month</span></h2>
+
+          <p class="text-center">Tailored assistance and infrastructure exclusively for your organization..</p>
+          <div class="price-btn">
+
+            <button type="button" class="outline-btn" role="tab" data-bs-toggle="tab" onclick="openModal()">Contact Sales</button>
+
+          </div>
+          <hr class="pricing-horizontal">
+          <div>
+            <ul data-hook="benefits" class="benefits-list">
+              <li data-hook="benefit">
+                  <img src="/static/instagen/assets/images/rightIcon.png" alt="img"> Custom number of runs*
+              </li>
+              <li>
+                  <img src="/static/instagen/assets/images/rightIcon.png" alt="img"> Custom number of team members
+              </li>
+              <li>
+                  <img src="/static/instagen/assets/images/rightIcon.png" alt="img"> All features and data loaders included
+              </li>
+              <li>
+                  <img src="/static/instagen/assets/images/rightIcon.png" alt="img"> Dedicated infrastructure
+              </li>
+              <li>
+                  <img src="/static/instagen/assets/images/rightIcon.png" alt="img"> Dedicated solution engineers
+              </li>
+              <li>
+                  <img src="/static/instagen/assets/images/rightIcon.png" alt="img"> On-prem deployment
+              </li>
+              <li>
+                  <img src="/static/instagen/assets/images/rightIcon.png" alt="img"> Virtual Private Cloud deployment
+              </li>
+              <li>
+                  <img src="/static/instagen/assets/images/rightIcon.png" alt="img"> Access control
+              </li>
+              <li>
+                  <img src="/static/instagen/assets/images/rightIcon.png" alt="img"> SSO (Single Sign-On)
+              </li>
+              <li>
+                  <img src="/static/instagen/assets/images/rightIcon.png" alt="img"> Export code
+              </li>
+          </ul>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <!-- </div> -->
+  </div>
+</section>
+<!-- pricing-sec-end -->
+
+{% comment %}
+<!-- trusted-sec-start -->
+<section class="trusted-sec">
+  <div class="container">
+    <div class="section-heading text-center">
+      <h4 class="cmn-font">Trusted by thousands of Organizations</h4>
+    </div>
+  </div>
+  <div class="trusted-running mt-5">
+    <div class="container-fluid">
+      <div class="marquee marquee--reverse">
+        <div class="marquee__group text-light">
+          <img src="{% static 'instagen/assets/images/trusted1.png'%}">
+          <img src="{% static 'instagen/assets/images/trusted2.png'%}">
+          <img src="{% static 'instagen/assets/images/trusted3.png'%}">
+          <img src="{% static 'instagen/assets/images/trusted4.png'%}">
+          <img src="{% static 'instagen/assets/images/trusted5.png'%}">
+        </div>
+
+        <div aria-hidden="true" class="marquee__group text-light" id="trusted_responsive">
+          <img src="{% static 'instagen/assets/images/trusted1.png'%}">
+          <img src="{% static 'instagen/assets/images/trusted2.png'%}">
+          <img src="{% static 'instagen/assets/images/trusted3.png'%}">
+          <img src="{% static 'instagen/assets/images/trusted4.png'%}">
+          <img src="{% static 'instagen/assets/images/trusted5.png'%}">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endcomment %}
+
+<script>
+  function openModal() {
+    $('#contactusmodal').modal('show')
+    document.getElementById('get-early-access-text').innerText = "Contact Sales";
+  }
+</script>
+{% endblock %}

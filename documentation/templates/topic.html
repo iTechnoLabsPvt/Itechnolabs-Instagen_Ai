@@ -1,0 +1,25 @@
+{% extends "doc_base.html" %}
+{% load static %}
+
+{% block title%}{{ topic.topic|title }}{%endblock%}
+
+{% block main %}
+<div class="mt-2 text-lg prose prose-gray dark:prose-invert">
+    <h3><b>{{ topic.topic|title }}</b></h3>
+</div>
+<br>
+<div class="grid gap-5 sm:grid-cols-2">
+    {% for content in content_data %}
+    <div class="mx-4 w-full dark:border-[#1b2e4b] dark:shadow-none transition-colors duration-300 block">
+        <a href="{% url 'documentation:content' content.slug %}" class="block">
+            <div class="py-7 px-6 hover-effect bg-white">
+                <div class="text-[#3b3f5c] text-xl font-bold mb-4 dark:text-white-light">{{ content.title|title }}</div>
+                <p class="text-[#3b3f5c] text-lg font-semibold dark:text-white-light">{{ content.name }}
+                </p>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

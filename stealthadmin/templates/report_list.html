@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Report List{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+{% endblock %}
+{% block style1 %}
+
+{% endblock %}
+{% block main %}
+
+<div class="container w-90 card shadow-sm">
+    <div class="messages">
+        {% for message in messages %}
+        <div id="alert-message"  class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    <div class="d-flex justify-content-between align-items-center">
+        <h4 class="card-title mt-3 mb-2">Report List</h4>
+        <form method="GET" class="form-inline">
+            <input type="text" name="q" class="form-control mr-2" placeholder="Search Reports" value="{{ request.GET.q }}">
+            <button type="submit" class="btn btn-outline-success">Search</button>
+        </form>
+    </div>
+   
+    <div class="table-responsive">
+        <table class="table ">
+            <thead>
+                <tr>
+                    <th>Chatbot Name</th>
+                    <th>Input / Question</th>
+                    <th>Output / Response</th>
+                    <th>Creator</th>
+                    <th>Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if reports %}
+                {% for report in reports %}
+                <tr>
+                    <td>{{ report.chatbot.chatbot_name }}</td>
+                    <td>{{ report.input_question }}</td>
+                    <td>{{ report.output_response }}</td>
+                    <td>{{ report.chatbot.chatbot_of }}</td>
+                    <td>{{ report.report_reason }}</td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center">No Results Found</td>
+                </tr>
+            {% endif %}
+            </tbody>
+        </table>
+        <div class="row mt-3 mb-3">
+            <div class="col">
+                {% if reports.has_previous %}
+                <a class="btn btn-info btn-sm float-start mx-2" href="?page={{ reports.previous_page_number }}&q={{ request.GET.q }}">
+                    <i class="fa-solid fa-chevron-left"></i> Previous
+                </a>
+                {% endif %}
+            </div>
+            <div class="col">
+                {% if reports.has_next %}
+                <a class="btn btn-info btn-sm float-end mx-2" href="?page={{ reports.next_page_number }}&q={{ request.GET.q }}">
+                    Next <i class="fa-solid fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    const displayDuration =3; // seconds
+
+// Function to hide the message
+function hideMessage() {
+    const messageElement = document.getElementById('alert-message');
+    if (messageElement) {
+        messageElement.style.display = 'none';
+    }
+}
+
+// Set a timeout to hide the message after the specified duration
+setTimeout(hideMessage, displayDuration * 1000);
+</script>
+{% endblock %}

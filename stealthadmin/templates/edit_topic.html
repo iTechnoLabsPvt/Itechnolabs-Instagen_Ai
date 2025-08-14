@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Topic | Stealth{% endblock %}
+
+{% block head %}
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+{% endblock %}
+
+{% block style1 %}
+
+{% endblock %}
+
+{% block main %}
+
+<div class="container w-90 card shadow-sm">
+  <h4 class="card-title mt-3">Edit Topic</h4>
+  <form method="post">
+    {% csrf_token %}
+       <br>
+     <div class="form-group">
+      <label for="id_topic" class="form-label">Topic:</label>
+      <input type="text" id="id_topic" name="topic" class="form-control" value="{{ topic.topic }}" required>
+    </div>
+    <br>
+
+      <input type="checkbox" id="is_shown" name="is_shown" value="{{topic.is_shown}}" {% if topic and topic.is_shown %}checked{% endif %}>
+      <label for="is_shown" class="form-label mt-2">Show</label>
+
+
+<br>
+      <button type="submit" class="btn btn-primary float-end mb-3">Save Changes</button>
+
+  </form>
+</div>
+{% endblock %}

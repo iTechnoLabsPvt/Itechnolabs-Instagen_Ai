@@ -1,0 +1,98 @@
+
+{% extends "base.html" %}
+
+{% block title %}Add Subscription | Admin Panel{% endblock %}
+
+{% block head %}
+<link href="/static/admin/css/admin_form.css" rel="stylesheet" />
+    
+{% endblock %}
+
+
+{% block main %}
+
+<div class="container w-90 card shadow-sm">
+    <h1>Add Subscription Plan</h1>
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+
+        {% comment %}
+        {% if form.errors %}
+        <div class="alert alert-danger">
+        <p>{{ form.errors }}</p>
+        </div>
+        {% endif %}
+        {% endcomment %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="id_name">Title:</label>
+            {{ form.title }}
+            {% if form.title.errors %}
+                <div class="alert alert-danger pb-0 pt-3 mt-2">{{ form.title.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="id_email">Price:</label>
+            {{ form.price }}
+            {% if form.price.errors %}
+                <div class="alert alert-danger pb-0 pt-3 mt-2">{{ form.price.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="id_email">No of runs:</label>
+            {{ form.no_of_runs }}
+            {% if form.no_of_runs.errors %}
+                <div class="alert alert-danger pb-0 pt-3 mt-2">{{ form.no_of_runs.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="id_email">No of chatbots:</label>
+            {{ form.no_of_chatbots }}
+            {% if form.no_of_chatbots.errors %}
+                <div class="alert alert-danger pb-0 pt-3 mt-2">{{ form.no_of_chatbots.errors }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="id_email">Description:</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+                <div class="alert alert-danger pb-0 pt-3 mt-2">{{ form.description.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label for="id_email">Features:</label>
+            {{ form.features }}
+            {% if form.features.errors %}
+                <div class="alert alert-danger pb-0 pt-3 mt-2">{{ form.features.errors }}</div>
+            {% endif %}
+        </div>
+
+        <button type="submit">Submit</button>
+    </form>
+</div>
+{% endblock %}
+
+
+{% block script %}
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@2.8.2/dist/alpine.min.js" defer></script>
+{% endblock %}

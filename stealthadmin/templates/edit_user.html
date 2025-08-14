@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Edit User | Admin Panel{% endblock %}
+
+{% block head %}
+<link href="/static/admin/css/admin_form.css" rel="stylesheet" />
+    
+{% endblock %}
+
+{% block main %}
+
+<div class="container w-90 card shadow-sm">
+    <h1>Edit User</h1>
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if form.errors %}
+        <div class="alert alert-danger">
+        <p>{{ form.errors }}</p>
+        </div>
+        {% endif %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <div class="form-group">
+            <label for="id_name">Name <span
+                class="text-danger">* </span> :</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+                <div class="alert">{{ form.name.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label for="id_email">Email <span
+                class="text-danger">* </span> : </label>
+            {{ form.email }}
+            {% if form.email.errors %}
+                <div class="alert">{{ form.email.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label for="id_email_verified">Email Verified:</label>
+            {{ form.email_verified }}
+        </div>
+        <div class="form-group">
+            <label for="id_password">Password <span
+                class="text-danger">* </span> :</label>
+            {{ form.password }}
+            {% if form.password.errors %}
+                <div class="alert">{{ form.password.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label for="id_job_title">Job Title:</label>
+            {{ form.job_title }}
+        </div>
+        <div class="form-group">
+            <label for="id_company_name">Company Name:</label>
+            {{ form.company_name }}
+        </div>
+        <div class="form-group">
+            <label for="id_have_subscription">Subscription:</label>
+            {{ form.have_subscription }}
+        </div>
+        <div class="form-group">
+            <label for="id_stripe_id">Stripe ID:</label>
+            {{ form.stripe_id }}
+        </div>
+        <div class="form-group">
+            <label for="id_stripe_subscription_id">Stripe Subscription ID:</label>
+            {{ form.stripe_subscription_id }}
+        </div>
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends 'components/layouts/default.html' %}
+{% load static %}
+
+{% block content %}
+
+<script defer src="{% static 'assets/js/apexcharts.js' %}"></script>
+<div x-data="sales">
+    <ul class="flex space-x-2 rtl:space-x-reverse" style="display: flex;">
+        <li>
+            <a href="/dashboard/" class="text-2xl text-primary hover:underline">Home</a>
+        </li>
+
+        <li class="text-2xl before:content-['/'] ltr:before:mr-1 rtl:before:ml-1">
+            <span>Profile</span>
+        </li>
+    </ul>
+
+    <div class="pt-5">
+
+        <form class="border border-[#ebedf2] dark:border-[#191e3a] rounded-md p-5 mb-5 bg-white dark:bg-[#0e1726]" method="post">
+            {% csrf_token %}
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="custom-message-div flex items-center p-3.5 rounded {{ message.tags }}">
+                <span class="ltr:pr-2 rtl:pl-2"><strong class="ltr:mr-1 rtl:ml-1">{{ message}}</strong><span>
+            </div>
+            {% endfor %}
+            <br>
+            {% endif %}
+
+            <ul class="flex space-x-2 rtl:space-x-reverse" style="display: flex;">
+
+                <li class="text-2xl font-semibold ltr:before:mr-1 rtl:before:ml-1">
+                    <span>Profile</span>
+                </li>
+                <button type="button" class="btn btn-primary" x-show="!profileEdit" @click="profileEdit=true"
+                    style="margin-left: auto;">Edit</button>
+            </ul>
+            <br>
+
+            <div class="flex flex-col sm:flex-row">
+                <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label for="name">Full Name</label>
+                        <p class="text-xl font-semibold" x-show="!profileEdit">{{request.user.get_full_name}}</p>
+                        <input id="name" type="text" x-model="userProfileData.name" class="form-input" required x-show="profileEdit" name="user_full_name">
+                    </div>
+                    <div>
+                        <label for="profession">Company Name</label>
+                        <p class="text-xl font-semibold" x-show="!profileEdit">{{request.user.company_name}}</p>
+                        <input id="profession" type="text" x-model="userProfileData.company_name" class="form-input" required x-show="profileEdit" name="company_name">
+                    </div>
+                    <div>
+                        <label for="email">Email</label>
+                        <p class="text-xl font-semibold" x-show="!profileEdit">{{request.user.email}}</p>
+                        <input id="email" type="email" x-model="userProfileData.email" class="form-input bg-dark-light" required x-show="profileEdit" disabled>
+                    </div>
+                    <div>
+                        <label for="web">Job Title</label>
+                        <p class="text-xl font-semibold" x-show="!profileEdit">{{request.user.job_title}}</p>
+                        <input id="web" type="text" x-model="userProfileData.job_title" class="form-input" required x-show="profileEdit" name="job_title">
+                    </div>
+
+                    <div class="inline-flex justify-content-end" x-show="profileEdit">
+                        <button type="button" class="btn btn-outline-danger" @click="cancelEdit">Cancel</button>
+                        <button type="submit" class="btn btn-success ml-2">Save</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+    </div>
+
+</div>
+</div>
+<script>
+    document.addEventListener("alpine:init", () => {
+        Alpine.data("sales", () => ({
+            profileEdit: false,
+            userProfileData: {
+                "name" : '{{request.user.get_full_name}}',
+                "email" : '{{request.user.email}}',
+                "company_name" : '{{request.user.company_name}}',
+                "job_title" : '{{request.user.job_title}}'
+            },
+            init() {
+                isDark = this.$store.app.theme === "dark" || this.$store.app.isDarkMode ? true : false;
+                isRtl = this.$store.app.rtlClass === "rtl" ? true : false;
+
+                this.$watch('$store.app.theme', () => {
+                    isDark = this.$store.app.theme === "dark" || this.$store.app.isDarkMode ? true : false;
+
+                    this.revenueChart.updateOptions(this.revenueChartOptions);
+                    this.salesByCategory.updateOptions(this.salesByCategoryOptions);
+                    this.dailySales.updateOptions(this.dailySalesOptions);
+                    this.totalOrders.updateOptions(this.totalOrdersOptions);
+                });
+
+                this.$watch('$store.app.rtlClass', () => {
+                    isRtl = this.$store.app.rtlClass === "rtl" ? true : false;
+                    this.revenueChart.updateOptions(this.revenueChartOptions);
+                });
+
+            },
+
+            cancelEdit() {
+                this.profileEdit=false;
+                this.userProfileData = {
+                    "name" : '{{request.user.get_full_name}}',
+                    "email" : '{{request.user.email}}',
+                    "company_name" : '{{request.user.company_name}}',
+                    "job_title" : '{{request.user.job_title}}'
+                }
+
+            }
+
+        }));
+    });
+</script>
+
+{% endblock %}
